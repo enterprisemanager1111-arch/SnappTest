@@ -180,13 +180,13 @@ export function Sidebar() {
         <Link href="/" className="flex items-center gap-3">
           <Image
             src="/logo.png"
-            alt="SnapTest Logo"
+            alt="SnappTest Logo"
             width={40}
             height={40}
             className="rounded-lg"
           />
           <span className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-            SnapTest
+            SnappTest
           </span>
         </Link>
       </div>

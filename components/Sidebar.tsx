@@ -18,15 +18,24 @@ import {
   ShoppingBag,
   User,
   Moon,
-  Sun
+  Sun,
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTheme } from '@/contexts/ThemeContext'
 
-interface NavItem {
+interface SubNavItem {
   label: string
   href: string
   icon: React.ReactNode
+}
+
+interface NavItem {
+  label: string
+  href?: string
+  icon: React.ReactNode
+  subItems?: SubNavItem[]
 }
 
 export function Sidebar() {
@@ -35,6 +44,7 @@ export function Sidebar() {
   const pathname = usePathname()
   const router = useRouter()
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const [expandedItems, setExpandedItems] = useState<string[]>(['My Tests', 'Projects'])
 
   const handleSignOut = async () => {
     try {
@@ -43,6 +53,14 @@ export function Sidebar() {
     } catch (error) {
       console.error('Error signing out:', error)
     }
+  }
+
+  const toggleExpanded = (label: string) => {
+    setExpandedItems(prev =>
+      prev.includes(label)
+        ? prev.filter(item => item !== label)
+        : [...prev, label]
+    )
   }
 
   // Define navigation items based on user role
@@ -60,12 +78,14 @@ export function Sidebar() {
           {
             label: 'My Tests',
             href: '/founder/tests',
-            icon: <TestTube className="w-5 h-5" />
-          },
-          {
-            label: 'Create Test',
-            href: '/founder/tests/create',
-            icon: <PlusCircle className="w-5 h-5" />
+            icon: <TestTube className="w-5 h-5" />,
+            subItems: [
+              {
+                label: 'Create Test',
+                href: '/founder/tests/create',
+                icon: <PlusCircle className="w-4 h-4" />
+              }
+            ]
           },
           {
             label: 'Analytics',
@@ -123,12 +143,14 @@ export function Sidebar() {
           {
             label: 'Projects',
             href: '/client/projects',
-            icon: <TestTube className="w-5 h-5" />
-          },
-          {
-            label: 'Upload Project',
-            href: '/client/projects/upload',
-            icon: <PlusCircle className="w-5 h-5" />
+            icon: <TestTube className="w-5 h-5" />,
+            subItems: [
+              {
+                label: 'Upload Project',
+                href: '/client/projects/upload',
+                icon: <PlusCircle className="w-4 h-4" />
+              }
+            ]
           },
           {
             label: 'Testers',
@@ -195,20 +217,97 @@ export function Sidebar() {
       <nav className="flex-1 px-3 py-4 overflow-y-auto">
         <ul className="space-y-1">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname?.startsWith(item.href + '/')
+            const isActive = item.href && (pathname === item.href || pathname?.startsWith(item.href + '/'))
+            const isExpanded = expandedItems.includes(item.label)
+            const hasSubItems = item.subItems && item.subItems.length > 0
+
             return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setIsMobileOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
-                      ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    }`}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </Link>
+              <li key={item.label}>
+                {hasSubItems ? (
+                  <>
+                    {/* Parent item with subitems */}
+                    {item.href ? (
+                      <div className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
+                          ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                        }`}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setIsMobileOpen(false)}
+                          className="flex items-center gap-3 flex-1"
+                        >
+                          {item.icon}
+                          <span>{item.label}</span>
+                        </Link>
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault()
+                            toggleExpanded(item.label)
+                          }}
+                          className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded transition-colors"
+                        >
+                          {isExpanded ? (
+                            <ChevronDown className="w-4 h-4" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => toggleExpanded(item.label)}
+                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          {item.icon}
+                          <span>{item.label}</span>
+                        </div>
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </button>
+                    )}
+
+                    {/* Subitems */}
+                    {isExpanded && (
+                      <ul className="mt-1 space-y-1 ml-4">
+                        {item.subItems.map((subItem) => {
+                          const isSubActive = pathname === subItem.href || pathname?.startsWith(subItem.href + '/')
+                          return (
+                            <li key={subItem.href}>
+                              <Link
+                                href={subItem.href}
+                                onClick={() => setIsMobileOpen(false)}
+                                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isSubActive
+                                    ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
+                                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                                  }`}
+                              >
+                                {subItem.icon}
+                                <span>{subItem.label}</span>
+                              </Link>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+                  </>
+                ) : (
+                  /* Regular item without subitems */
+                  <Link
+                    href={item.href!}
+                    onClick={() => setIsMobileOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
+                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      }`}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </Link>
+                )}
               </li>
             )
           })}

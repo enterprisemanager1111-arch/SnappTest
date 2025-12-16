@@ -1,12 +1,49 @@
 'use client'
 
 import { AuthProvider } from "@/contexts/AuthContext"
-import { ThemeProvider } from "@/contexts/ThemeContext"
+import { ThemeProvider, useTheme } from "@/contexts/ThemeContext"
+import { Toaster } from "react-hot-toast"
+
+function ThemedToaster() {
+  const { theme } = useTheme()
+  
+  return (
+    <Toaster 
+      position="top-right"
+      toastOptions={{
+        duration: 4000,
+        style: {
+          background: theme === 'dark' ? '#1f2937' : '#ffffff',
+          color: theme === 'dark' ? '#f9fafb' : '#111827',
+          border: theme === 'dark' ? '1px solid #374151' : '1px solid #e5e7eb',
+          boxShadow: theme === 'dark' 
+            ? '0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2)' 
+            : '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+        },
+        success: {
+          duration: 3000,
+          iconTheme: {
+            primary: '#10b981',
+            secondary: theme === 'dark' ? '#1f2937' : '#ffffff',
+          },
+        },
+        error: {
+          duration: 4000,
+          iconTheme: {
+            primary: '#ef4444',
+            secondary: theme === 'dark' ? '#1f2937' : '#ffffff',
+          },
+        },
+      }}
+    />
+  )
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <ThemedToaster />
         <div className="relative min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-950 dark:via-slate-900 dark:to-indigo-950">
           {/* Animated background gradients - matching logo colors with distinct light/dark themes */}
           <div className="fixed inset-0 -z-10 overflow-hidden">

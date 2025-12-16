@@ -271,7 +271,7 @@ export function Sidebar() {
                     )}
 
                     {/* Subitems */}
-                    {isExpanded && (
+                    {isExpanded && item.subItems && (
                       <ul className="mt-1 space-y-1 ml-4">
                         {item.subItems.map((subItem) => {
                           const isSubActive = pathname === subItem.href || pathname?.startsWith(subItem.href + '/')

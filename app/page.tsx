@@ -6,7 +6,9 @@ import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { ArrowRight, CheckCircle, Users, Shield, Zap, Sparkles, Star, TrendingUp, Clock, DollarSign, MessageSquare, BarChart3, Target, Award, Rocket, Brain, Globe, Lock, ChevronDown, Check, X, Quote } from 'lucide-react'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+
+// Note: Metadata is handled by the root layout.tsx for this page
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -44,6 +46,94 @@ const floatingVariants = {
       ease: "easeInOut"
     }
   }
+}
+
+// Floating Particles Component with modern animations
+function FloatingParticles({ count = 6, variant = 'indigo' }: { count?: number; variant?: 'indigo' | 'white' }) {
+  const [particles, setParticles] = useState<Array<{
+    id: number;
+    left: number;
+    top: number;
+    duration: number;
+    delay: number;
+    size: number;
+    moveX: number;
+    moveY: number;
+    blur: number;
+    rotate: number;
+  }>>([])
+
+  useEffect(() => {
+    // Generate particles only on client side
+    setParticles(
+      Array.from({ length: count }, (_, i) => ({
+        id: i,
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        duration: 5 + Math.random() * 5,
+        delay: Math.random() * 4,
+        size: 3 + Math.random() * 10,
+        moveX: (Math.random() - 0.5) * 60,
+        moveY: -40 - Math.random() * 60,
+        blur: 0.5 + Math.random() * 2,
+        rotate: Math.random() * 360,
+      }))
+    )
+  }, [count])
+
+  if (particles.length === 0) return null
+
+  const colorClasses = variant === 'white' 
+    ? 'bg-white/40' 
+    : 'bg-gradient-to-br from-indigo-400/40 to-violet-400/40'
+
+  return (
+    <>
+      {particles.map((particle) => (
+        <motion.div
+          key={particle.id}
+          className="absolute pointer-events-none"
+          style={{
+            left: `${particle.left}%`,
+            top: `${particle.top}%`,
+          }}
+          animate={{
+            y: [0, particle.moveY, 0],
+            x: [0, particle.moveX, 0],
+            rotate: [particle.rotate, particle.rotate + 360, particle.rotate],
+          }}
+          transition={{
+            duration: particle.duration,
+            repeat: Infinity,
+            delay: particle.delay,
+            ease: "easeInOut",
+          }}
+        >
+          <motion.div
+            className={`rounded-full ${colorClasses} backdrop-blur-sm`}
+            style={{
+              width: `${particle.size}px`,
+              height: `${particle.size}px`,
+              filter: `blur(${particle.blur}px)`,
+              boxShadow: variant === 'white' 
+                ? '0 0 20px rgba(255, 255, 255, 0.3)' 
+                : '0 0 20px rgba(99, 102, 241, 0.4)',
+            }}
+            animate={{
+              opacity: [0, 0.9, 0],
+              scale: [0.3, 1.8, 0.3],
+            }}
+            transition={{
+              duration: particle.duration,
+              repeat: Infinity,
+              delay: particle.delay,
+              ease: "easeInOut",
+            }}
+          />
+        </motion.div>
+      ))}
+    </>
+  )
 }
 
 // Animated Counter Component
@@ -178,6 +268,9 @@ export default function Home() {
           }}
           transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
         />
+
+        {/* Floating particles in hero */}
+        <FloatingParticles count={12} variant="indigo" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -567,26 +660,7 @@ export default function Home() {
         </div>
 
         {/* Floating particles */}
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-indigo-500/20 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -30, 0],
-              opacity: [0.2, 0.5, 0.2],
-              scale: [1, 1.5, 1],
-            }}
-            transition={{
-              duration: 3 + Math.random() * 2,
-              repeat: Infinity,
-              delay: i * 0.4,
-            }}
-          />
-        ))}
+        <FloatingParticles count={8} variant="indigo" />
       </section>
 
       {/* Use Cases Section */}
@@ -693,6 +767,9 @@ export default function Home() {
           animate={{ scale: [1.2, 1, 1.2], opacity: [0.5, 0.3, 0.5] }}
           transition={{ duration: 8, repeat: Infinity }}
         />
+        
+        {/* Floating particles */}
+        <FloatingParticles count={6} variant="indigo" />
       </section>
 
       {/* How It Works */}
@@ -1215,27 +1292,9 @@ export default function Home() {
           }}
           transition={{ duration: 8, repeat: Infinity }}
         />
-        
+
         {/* Floating particles */}
-        {[...Array(20)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-white/20 rounded-full"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-            animate={{
-              y: [0, -100, 0],
-              opacity: [0, 1, 0],
-            }}
-            transition={{
-              duration: 3 + Math.random() * 2,
-              repeat: Infinity,
-              delay: Math.random() * 2,
-            }}
-          />
-        ))}
+        <FloatingParticles count={25} variant="white" />
         
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div

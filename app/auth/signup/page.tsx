@@ -35,7 +35,18 @@ function SignUpForm() {
 
     try {
       await signUp(email, password, fullName, role)
-      router.push('/marketplace')
+      
+      // Redirect based on the role they selected during signup
+      if (role === 'founder') {
+        router.push('/founder/dashboard')
+      } else if (role === 'tester') {
+        router.push('/tester/dashboard')
+      } else if (role === 'client') {
+        router.push('/client/dashboard')
+      } else {
+        // Fallback to marketplace for any other role
+        router.push('/marketplace')
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to sign up')
     } finally {

@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { User, Shield, Camera, Save, Mail, Calendar, Tag } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 type TabType = 'information' | 'security'
 
@@ -13,7 +14,6 @@ export default function FounderProfile() {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<TabType>('information')
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
 
   // Information form state
   const [fullName, setFullName] = useState('')
@@ -29,6 +29,22 @@ export default function FounderProfile() {
   // Modals
   const [show2FAModal, setShow2FAModal] = useState(false)
   const [showLoginHistoryModal, setShowLoginHistoryModal] = useState(false)
+  
+  // 2FA state
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false)
+  const [twoFactorLoading, setTwoFactorLoading] = useState(false)
+  const [enrolling2FA, setEnrolling2FA] = useState(false)
+  const [verifying2FA, setVerifying2FA] = useState(false)
+  const [qrCode, setQrCode] = useState<string | null>(null)
+  const [secret, setSecret] = useState<string | null>(null)
+  const [factorId, setFactorId] = useState<string | null>(null)
+  const [verificationCode, setVerificationCode] = useState('')
+  
+  // Disable 2FA state
+  const [disabling2FA, setDisabling2FA] = useState(false)
+  const [disableFactorId, setDisableFactorId] = useState<string | null>(null)
+  const [disableVerificationCode, setDisableVerificationCode] = useState('')
+  const [verifyingDisable2FA, setVerifyingDisable2FA] = useState(false)
 
   useEffect(() => {
     if (!authLoading) {
@@ -47,13 +63,14 @@ export default function FounderProfile() {
         setEmail(profile.email || '')
         setAvatarUrl(profile.avatar_url || '')
       }
+      
+      check2FAStatus()
     }
   }, [user, profile, authLoading, router])
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    setMessage(null)
 
     try {
       const { error } = await supabase
@@ -67,9 +84,9 @@ export default function FounderProfile() {
       if (error) throw error
 
       await refreshProfile()
-      setMessage({ type: 'success', text: 'Profile updated successfully!' })
+      toast.success('Profile updated successfully!')
     } catch (error: any) {
-      setMessage({ type: 'error', text: error.message || 'Failed to update profile' })
+      toast.error(error.message || 'Failed to update profile')
     } finally {
       setLoading(false)
     }
@@ -78,16 +95,15 @@ export default function FounderProfile() {
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    setMessage(null)
 
     if (newPassword !== confirmPassword) {
-      setMessage({ type: 'error', text: 'New passwords do not match' })
+      toast.error('New passwords do not match')
       setLoading(false)
       return
     }
 
     if (newPassword.length < 6) {
-      setMessage({ type: 'error', text: 'Password must be at least 6 characters' })
+      toast.error('Password must be at least 6 characters')
       setLoading(false)
       return
     }
@@ -99,12 +115,12 @@ export default function FounderProfile() {
 
       if (error) throw error
 
-      setMessage({ type: 'success', text: 'Password updated successfully!' })
+      toast.success('Password updated successfully!')
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
     } catch (error: any) {
-      setMessage({ type: 'error', text: error.message || 'Failed to update password' })
+      toast.error(error.message || 'Failed to update password')
     } finally {
       setLoading(false)
     }
@@ -116,18 +132,17 @@ export default function FounderProfile() {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      setMessage({ type: 'error', text: 'Please upload an image file' })
+      toast.error('Please upload an image file')
       return
     }
 
     // Validate file size (max 2MB)
     if (file.size > 2 * 1024 * 1024) {
-      setMessage({ type: 'error', text: 'Image must be less than 2MB' })
+      toast.error('Image must be less than 2MB')
       return
     }
 
     setUploadingAvatar(true)
-    setMessage(null)
 
     try {
       // Create unique file name
@@ -160,11 +175,177 @@ export default function FounderProfile() {
 
       setAvatarUrl(publicUrl)
       await refreshProfile()
-      setMessage({ type: 'success', text: 'Profile photo updated successfully!' })
+      toast.success('Profile photo updated successfully!')
     } catch (error: any) {
-      setMessage({ type: 'error', text: error.message || 'Failed to upload photo' })
+      toast.error(error.message || 'Failed to upload photo')
     } finally {
       setUploadingAvatar(false)
+    }
+  }
+
+  const check2FAStatus = async () => {
+    try {
+      const { data: factors } = await supabase.auth.mfa.listFactors()
+      const totpFactor = factors?.totp?.find((factor: any) => factor.status === 'verified')
+      setTwoFactorEnabled(!!totpFactor)
+    } catch (error: any) {
+      console.error('Error checking 2FA status:', error)
+    }
+  }
+
+  const handleEnable2FA = async () => {
+    setTwoFactorLoading(true)
+
+    try {
+      const websiteUrl = typeof window !== 'undefined' 
+        ? window.location.origin 
+        : process.env.NEXT_PUBLIC_SITE_URL || 'https://snapptest.com'
+      
+      const issuer = 'SnappTest'
+      const accountName = user?.email || ''
+
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: accountName,
+      })
+
+      if (error) throw error
+
+      if (data?.totp?.secret && data?.id) {
+        const secret = data.totp.secret
+        const id = data.id
+        
+        const customUri = `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(accountName)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`
+        const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(customUri)}`
+        
+        setQrCode(qrCodeUrl)
+        setSecret(secret)
+        setFactorId(id)
+        setEnrolling2FA(true)
+      } else {
+        throw new Error('Failed to generate 2FA secret')
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to enable 2FA')
+    } finally {
+      setTwoFactorLoading(false)
+    }
+  }
+
+  const handleVerify2FA = async () => {
+    if (!verificationCode || verificationCode.length !== 6) {
+      toast.error('Please enter a valid 6-digit code')
+      return
+    }
+
+    if (!factorId) {
+      toast.error('No pending 2FA enrollment found. Please start the enrollment process again.')
+      return
+    }
+
+    setVerifying2FA(true)
+
+    try {
+      const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId: factorId,
+      })
+
+      if (challengeError) throw challengeError
+
+      if (!challengeData?.id) {
+        throw new Error('Failed to create verification challenge')
+      }
+
+      const { data, error } = await supabase.auth.mfa.verify({
+        factorId: factorId,
+        challengeId: challengeData.id,
+        code: verificationCode,
+      })
+
+      if (error) throw error
+
+      toast.success('2FA enabled successfully')
+      setEnrolling2FA(false)
+      setQrCode(null)
+      setSecret(null)
+      setFactorId(null)
+      setVerificationCode('')
+      await check2FAStatus()
+    } catch (error: any) {
+      toast.error(error.message || 'Invalid verification code')
+    } finally {
+      setVerifying2FA(false)
+    }
+  }
+
+  const handleDisable2FA = async () => {
+    setTwoFactorLoading(true)
+
+    try {
+      const { data: factors } = await supabase.auth.mfa.listFactors()
+      const totpFactor = factors?.totp?.find((factor: any) => factor.status === 'verified')
+      
+      if (!totpFactor) {
+        throw new Error('No active 2FA factor found')
+      }
+
+      setDisableFactorId(totpFactor.id)
+      setDisabling2FA(true)
+      setDisableVerificationCode('')
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to initiate 2FA disable')
+    } finally {
+      setTwoFactorLoading(false)
+    }
+  }
+
+  const handleVerifyDisable2FA = async () => {
+    if (!disableVerificationCode || disableVerificationCode.length !== 6) {
+      toast.error('Please enter a valid 6-digit code')
+      return
+    }
+
+    if (!disableFactorId) {
+      toast.error('No 2FA factor found. Please try again.')
+      return
+    }
+
+    setVerifyingDisable2FA(true)
+
+    try {
+      const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId: disableFactorId,
+      })
+
+      if (challengeError) throw challengeError
+
+      if (!challengeData?.id) {
+        throw new Error('Failed to create verification challenge')
+      }
+
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId: disableFactorId,
+        challengeId: challengeData.id,
+        code: disableVerificationCode,
+      })
+
+      if (verifyError) throw verifyError
+
+      const { error: unenrollError } = await supabase.auth.mfa.unenroll({
+        factorId: disableFactorId,
+      })
+
+      if (unenrollError) throw unenrollError
+
+      toast.success('2FA disabled successfully')
+      setDisabling2FA(false)
+      setDisableFactorId(null)
+      setDisableVerificationCode('')
+      await check2FAStatus()
+    } catch (error: any) {
+      toast.error(error.message || 'Invalid verification code or failed to disable 2FA')
+    } finally {
+      setVerifyingDisable2FA(false)
     }
   }
 
@@ -181,7 +362,7 @@ export default function FounderProfile() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto">
+    <div className="w-full mx-auto">
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
           Profile Settings
@@ -228,17 +409,6 @@ export default function FounderProfile() {
           </button>
         </div>
       </div>
-
-      {/* Message Display */}
-      {message && (
-        <div className={`mb-6 p-4 rounded-lg ${
-          message.type === 'success' 
-            ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-800' 
-            : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-800'
-        }`}>
-          {message.text}
-        </div>
-      )}
 
       {/* Information Tab */}
       {activeTab === 'information' && (
@@ -358,7 +528,7 @@ export default function FounderProfile() {
             </p>
           </div>
 
-          <form onSubmit={handleUpdatePassword} className="max-w-2xl space-y-6">
+          <form onSubmit={handleUpdatePassword} className="w-full space-y-6">
             <div>
               <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 New Password
@@ -410,14 +580,27 @@ export default function FounderProfile() {
               <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <div>
                   <p className="font-medium text-gray-900 dark:text-white">Two-Factor Authentication</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Add an extra layer of security</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {twoFactorEnabled ? 'Currently enabled' : 'Add an extra layer of security'}
+                  </p>
                 </div>
-                <button 
-                  onClick={() => setShow2FAModal(true)}
-                  className="px-4 py-2 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors font-semibold"
-                >
-                  Enable
-                </button>
+                {twoFactorEnabled ? (
+                  <button 
+                    onClick={handleDisable2FA}
+                    disabled={twoFactorLoading}
+                    className="px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors font-semibold disabled:opacity-50"
+                  >
+                    {twoFactorLoading ? 'Loading...' : 'Disable'}
+                  </button>
+                ) : (
+                  <button 
+                    onClick={handleEnable2FA}
+                    disabled={twoFactorLoading}
+                    className="px-4 py-2 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors font-semibold disabled:opacity-50"
+                  >
+                    {twoFactorLoading ? 'Loading...' : 'Enable'}
+                  </button>
+                )}
               </div>
               <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <div>
@@ -436,22 +619,142 @@ export default function FounderProfile() {
         </div>
       )}
 
-      {/* 2FA Modal */}
-      {show2FAModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-md w-full p-6">
+      {/* 2FA Enable Modal */}
+      {enrolling2FA && (
+        <div className="fixed inset-0 backdrop-blur-sm bg-black/20 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-md w-full p-6 border border-gray-200 dark:border-gray-800">
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
-              Two-Factor Authentication
+              Enable Two-Factor Authentication
             </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Two-factor authentication adds an extra layer of security to your account. This feature is coming soon!
-            </p>
+            <div className="space-y-4 mb-6">
+              <p className="text-gray-600 dark:text-gray-400 text-sm">
+                Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)
+              </p>
+              
+              <div className="flex justify-center p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                {qrCode ? (
+                  <img 
+                    src={qrCode} 
+                    alt="2FA QR Code" 
+                    className="w-64 h-64 rounded-lg"
+                  />
+                ) : (
+                  <div className="w-64 h-64 bg-white dark:bg-gray-700 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600">
+                    <div className="text-center">
+                      <Shield className="w-12 h-12 mx-auto text-gray-400 mb-2" />
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Generating QR Code...</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {secret && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Or enter this code manually:
+                  </p>
+                  <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <code className="text-sm text-gray-900 dark:text-white font-mono break-all">
+                      {secret}
+                    </code>
+                  </div>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(secret)
+                      toast.success('Secret key copied to clipboard!')
+                    }}
+                    className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline"
+                  >
+                    Copy to clipboard
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-6">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Verification Code
+                </label>
+                <input
+                  type="text"
+                  value={verificationCode}
+                  onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white text-center text-2xl font-mono tracking-widest"
+                  placeholder="000000"
+                  maxLength={6}
+                />
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
+                  Enter the 6-digit code from your authenticator app
+                </p>
+              </div>
+            </div>
+
             <div className="flex justify-end gap-3">
               <button
-                onClick={() => setShow2FAModal(false)}
+                onClick={() => {
+                  setEnrolling2FA(false)
+                  setVerificationCode('')
+                  setQrCode(null)
+                  setSecret(null)
+                  setFactorId(null)
+                }}
                 className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
               >
-                Close
+                Cancel
+              </button>
+              <button
+                onClick={handleVerify2FA}
+                disabled={verifying2FA || verificationCode.length !== 6}
+                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {verifying2FA ? 'Verifying...' : 'Verify & Enable'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2FA Disable Modal */}
+      {disabling2FA && (
+        <div className="fixed inset-0 backdrop-blur-sm bg-black/20 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-md w-full p-6 border border-gray-200 dark:border-gray-800">
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
+              Disable Two-Factor Authentication
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 text-sm mb-6">
+              Enter the 6-digit code from your authenticator app to disable 2FA
+            </p>
+
+            <div className="mb-6">
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                Verification Code
+              </label>
+              <input
+                type="text"
+                value={disableVerificationCode}
+                onChange={(e) => setDisableVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white text-center text-2xl font-mono tracking-widest"
+                placeholder="000000"
+                maxLength={6}
+              />
+            </div>
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => {
+                  setDisabling2FA(false)
+                  setDisableVerificationCode('')
+                  setDisableFactorId(null)
+                }}
+                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleVerifyDisable2FA}
+                disabled={verifyingDisable2FA || disableVerificationCode.length !== 6}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {verifyingDisable2FA ? 'Verifying...' : 'Verify & Disable'}
               </button>
             </div>
           </div>
@@ -460,8 +763,8 @@ export default function FounderProfile() {
 
       {/* Login History Modal */}
       {showLoginHistoryModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-2xl w-full p-6">
+        <div className="fixed inset-0 backdrop-blur-sm bg-black/20 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xl max-w-2xl w-full p-6 border border-gray-200 dark:border-gray-800">
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
               Login History
             </h3>

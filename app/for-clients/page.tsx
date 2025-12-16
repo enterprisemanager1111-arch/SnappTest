@@ -7,6 +7,11 @@ import { ArrowRight, CheckCircle, Zap, Shield, BarChart3, Users, Clock, Target, 
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { useState } from 'react'
 
+// Note: For page-specific metadata in client components, you would need to:
+// 1. Convert to server component, or
+// 2. Use next/head in a layout wrapper
+// Currently using root layout metadata with template
+
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {

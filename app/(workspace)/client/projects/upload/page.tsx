@@ -13,7 +13,7 @@ export default function ClientUploadProjectPage() {
   const [description, setDescription] = useState('')
   const [requirements, setRequirements] = useState('')
   const [budget, setBudget] = useState('')
-  const [testType, setTestType] = useState('quick_pulse')
+  const [testType, setTestType] = useState('basic_survey')
   const [submitting, setSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -125,9 +125,9 @@ export default function ClientUploadProjectPage() {
                 onChange={(e) => setTestType(e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
               >
-                <option value="quick_pulse">Quick Pulse (5 min)</option>
-                <option value="standard">Standard Test (15 min)</option>
-                <option value="deep_dive">Deep Dive (30 min)</option>
+                <option value="basic_survey">Basic Survey - $49 (10 testers)</option>
+                <option value="video_insights">Video Insights - $149 (10 testers)</option>
+                <option value="deep_dive">Deep Dive - $299 (20 testers)</option>
               </select>
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
                 Choose the depth of feedback you need from testers

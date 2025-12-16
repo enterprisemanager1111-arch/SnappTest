@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
-import { ArrowRight, CheckCircle, DollarSign, Clock, Shield, Sparkles, Award, TrendingUp, Users, Zap, Star, Target, BarChart3, Smartphone, CreditCard, Video, MessageSquare, Trophy, ChevronDown, Play, Lock, Unlock, Globe, Wallet, CheckCheck, AlertCircle } from 'lucide-react'
+import { ArrowRight, CheckCircle, DollarSign, Clock, Shield, Sparkles, Award, TrendingUp, Users, Zap, Star, Target, BarChart3, Smartphone, CreditCard, Video, MessageSquare, Trophy, ChevronDown, Play, Lock, Unlock, Globe, Wallet, CheckCheck, AlertCircle, FileText } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 
@@ -84,7 +84,7 @@ export default function ForTesters() {
     },
     {
       question: "Can I test on my phone?",
-      answer: "Absolutely! Our platform is designed mobile-first. Most Quick Pulse tests are perfect for mobile, and you can even record video walkthroughs directly from your smartphone."
+      answer: "Absolutely! Our platform is designed mobile-first. Basic Survey tests are perfect for mobile, and you can even record Video Insights directly from your smartphone."
     },
     {
       question: "How is my quality score calculated?",
@@ -310,10 +310,10 @@ export default function ForTesters() {
             <div className="grid lg:grid-cols-3 gap-8">
               {[
                 {
-                  type: 'Quick Pulse Test',
-                  icon: Zap,
-                  time: '1-3 minutes',
-                  payout: '$3-$5',
+                  type: 'Basic Survey',
+                  icon: FileText,
+                  time: '5-7 minutes',
+                  payout: '$1.50',
                   description: 'Fast and simple surveys with 3-5 questions',
                   features: [
                     'Answer quick questions',
@@ -327,10 +327,10 @@ export default function ForTesters() {
                   badge: 'Fastest'
                 },
                 {
-                  type: 'Video Walkthrough Test',
+                  type: 'Video Insights',
                   icon: Video,
-                  time: '8-12 minutes',
-                  payout: '$12-$15',
+                  time: '10-15 minutes',
+                  payout: '$4',
                   description: 'Record your screen and voice while testing',
                   features: [
                     'Screen recording',
@@ -345,11 +345,11 @@ export default function ForTesters() {
                   popular: true
                 },
                 {
-                  type: 'Deep-Dive Session',
+                  type: 'Deep Dive',
                   icon: MessageSquare,
-                  time: '30 minutes',
-                  payout: '$40-$60',
-                  description: 'One-on-one live session with founders',
+                  time: '10-15 minutes',
+                  payout: '$6',
+                  description: 'Premium testing with expert tester pool',
                   features: [
                     'Live moderated call',
                     'Real-time discussion',
@@ -435,9 +435,9 @@ export default function ForTesters() {
                 </div>
                 <div className="space-y-4">
                   {[
-                    { label: '5 Quick Tests/day', value: '$75-$125/week', total: '$300-$500/mo' },
-                    { label: '3 Video Tests/day', value: '$250-$315/week', total: '$1,000-$1,260/mo' },
-                    { label: '1 Deep-Dive/day', value: '$280-$420/week', total: '$1,120-$1,680/mo' }
+                    { label: '10 Survey Tests/day', value: '$105/week', total: '$420/mo' },
+                    { label: '5 Video Tests/day', value: '$140/week', total: '$560/mo' },
+                    { label: '3 Deep Dive/day', value: '$126/week', total: '$504/mo' }
                   ].map((earning, i) => (
                     <div key={i} className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-violet-200 dark:border-violet-800/50">
                       <div className="flex justify-between items-center mb-2">

@@ -423,9 +423,9 @@ export default function ForClients() {
             {/* Test Type Selector */}
             <div className="flex flex-wrap justify-center gap-4 mb-12">
               {[
-                { id: 'quick' as const, label: 'Quick Pulse', icon: Zap },
-                { id: 'video' as const, label: 'Video Walkthrough', icon: Video },
-                { id: 'deep' as const, label: 'Deep-Dive Session', icon: Users }
+                { id: 'quick' as const, label: 'Basic Survey', icon: FileText },
+                { id: 'video' as const, label: 'Video Insights', icon: Video },
+                { id: 'deep' as const, label: 'Deep Dive', icon: Sparkles }
               ].map((type) => (
                 <motion.button
                   key={type.id}
@@ -458,16 +458,16 @@ export default function ForClients() {
                   {selectedTestType === 'quick' && (
                     <>
                       <div className="flex items-center gap-4 mb-6">
-                        <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
-                          <Zap className="w-8 h-8 text-white" />
+                        <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                          <FileText className="w-8 h-8 text-white" />
                         </div>
                         <div>
-                          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Quick Pulse Test</h3>
-                          <p className="text-indigo-600 dark:text-indigo-400 font-semibold">$99 / 5 testers</p>
+                          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Basic Survey</h3>
+                          <p className="text-indigo-600 dark:text-indigo-400 font-semibold">$49 / 10 testers</p>
                         </div>
                       </div>
                       <p className="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
-                        Perfect for rapid validation and quick feedback loops. Get 5 real user responses in under 20 minutes.
+                        Simple questionnaire format perfect for quick validation. Get 10 quality text responses in 48 hours.
                       </p>
                       <div className="space-y-4">
                         <div>
@@ -475,14 +475,14 @@ export default function ForClients() {
                             <Clock className="w-5 h-5 text-indigo-600" />
                             Duration
                           </h4>
-                          <p className="text-gray-600 dark:text-gray-400 ml-7">3-5 minutes per tester</p>
+                          <p className="text-gray-600 dark:text-gray-400 ml-7">5-7 minutes per tester</p>
                         </div>
                         <div>
                           <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                             <FileText className="w-5 h-5 text-indigo-600" />
                             Response Type
                           </h4>
-                          <p className="text-gray-600 dark:text-gray-400 ml-7">Written responses, no video required</p>
+                          <p className="text-gray-600 dark:text-gray-400 ml-7">Text-based responses (up to 10 questions)</p>
                         </div>
                         <div>
                           <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
@@ -493,7 +493,7 @@ export default function ForClients() {
                             <li>• Quick concept validation</li>
                             <li>• Design preference testing</li>
                             <li>• First impressions</li>
-                            <li>• Copy and messaging tests</li>
+                            <li>• Basic user feedback</li>
                           </ul>
                         </div>
                       </div>
@@ -502,16 +502,16 @@ export default function ForClients() {
                   {selectedTestType === 'video' && (
                     <>
                       <div className="flex items-center gap-4 mb-6">
-                        <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-violet-500 rounded-xl flex items-center justify-center">
+                        <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center">
                           <Video className="w-8 h-8 text-white" />
                         </div>
                         <div>
-                          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Video Walkthrough</h3>
-                          <p className="text-indigo-600 dark:text-indigo-400 font-semibold">$249 / 5 testers</p>
+                          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Video Insights</h3>
+                          <p className="text-indigo-600 dark:text-indigo-400 font-semibold">$149 / 10 testers</p>
                         </div>
                       </div>
                       <p className="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
-                        Watch real users navigate your product with screen recordings and audio narration. See exactly where they struggle.
+                        Watch real users navigate your product with screen recordings and audio. Get AI-powered insights identifying friction points and patterns.
                       </p>
                       <div className="space-y-4">
                         <div>
@@ -519,14 +519,14 @@ export default function ForClients() {
                             <Clock className="w-5 h-5 text-indigo-600" />
                             Duration
                           </h4>
-                          <p className="text-gray-600 dark:text-gray-400 ml-7">8-12 minutes per tester</p>
+                          <p className="text-gray-600 dark:text-gray-400 ml-7">10-15 minutes per tester</p>
                         </div>
                         <div>
                           <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
                             <Video className="w-5 h-5 text-indigo-600" />
                             Response Type
                           </h4>
-                          <p className="text-gray-600 dark:text-gray-400 ml-7">Screen recording + voice narration</p>
+                          <p className="text-gray-600 dark:text-gray-400 ml-7">Screen recording + audio narration + AI analysis</p>
                         </div>
                         <div>
                           <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
@@ -536,8 +536,8 @@ export default function ForClients() {
                           <ul className="text-gray-600 dark:text-gray-400 ml-7 space-y-1">
                             <li>• Usability testing</li>
                             <li>• User flow analysis</li>
-                            <li>• Finding UX friction</li>
-                            <li>• Onboarding optimization</li>
+                            <li>• UX friction detection</li>
+                            <li>• Sentiment analysis</li>
                           </ul>
                         </div>
                       </div>
@@ -546,16 +546,16 @@ export default function ForClients() {
                   {selectedTestType === 'deep' && (
                     <>
                       <div className="flex items-center gap-4 mb-6">
-                        <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-                          <Users className="w-8 h-8 text-white" />
+                        <div className="w-16 h-16 bg-gradient-to-br from-pink-500 to-orange-500 rounded-xl flex items-center justify-center">
+                          <Sparkles className="w-8 h-8 text-white" />
                         </div>
                         <div>
-                          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Deep-Dive Session</h3>
-                          <p className="text-indigo-600 dark:text-indigo-400 font-semibold">$499 / session</p>
+                          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Deep Dive</h3>
+                          <p className="text-indigo-600 dark:text-indigo-400 font-semibold">$299 / 20 testers</p>
                         </div>
                       </div>
                       <p className="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
-                        Live 1-on-1 moderated session with a tester. Ask follow-up questions, probe deeper, and get comprehensive insights.
+                        Premium comprehensive testing with 20 expert testers. Get advanced analytics, heatmaps, demographic filtering, and priority support.
                       </p>
                       <div className="space-y-4">
                         <div>
@@ -563,14 +563,14 @@ export default function ForClients() {
                             <Clock className="w-5 h-5 text-indigo-600" />
                             Duration
                           </h4>
-                          <p className="text-gray-600 dark:text-gray-400 ml-7">30-minute live session</p>
+                          <p className="text-gray-600 dark:text-gray-400 ml-7">Express 12-hour delivery</p>
                         </div>
                         <div>
                           <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                            <Users className="w-5 h-5 text-indigo-600" />
+                            <Sparkles className="w-5 h-5 text-indigo-600" />
                             Response Type
                           </h4>
-                          <p className="text-gray-600 dark:text-gray-400 ml-7">Live video call (Zoom/Meet)</p>
+                          <p className="text-gray-600 dark:text-gray-400 ml-7">Everything in Video Insights + advanced analytics</p>
                         </div>
                         <div>
                           <h4 className="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
@@ -578,10 +578,10 @@ export default function ForClients() {
                             Best For
                           </h4>
                           <ul className="text-gray-600 dark:text-gray-400 ml-7 space-y-1">
-                            <li>• Complex product testing</li>
-                            <li>• In-depth interviews</li>
-                            <li>• Feature discovery</li>
-                            <li>• Expert user insights</li>
+                            <li>• Comprehensive product testing</li>
+                            <li>• Advanced analytics & heatmaps</li>
+                            <li>• Demographic targeting</li>
+                            <li>• Expert tester pool (4.5+ rating)</li>
                           </ul>
                         </div>
                       </div>
@@ -634,7 +634,7 @@ export default function ForClients() {
                   href="/auth/signup?role=founder"
                   className="inline-flex items-center gap-2 px-8 py-4 text-lg font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-xl shadow-lg hover:shadow-xl transition-all"
                 >
-                  Start with {selectedTestType === 'quick' ? 'Quick Pulse' : selectedTestType === 'video' ? 'Video Test' : 'Deep-Dive'}
+                  Start with {selectedTestType === 'quick' ? 'Basic Survey' : selectedTestType === 'video' ? 'Video Insights' : 'Deep Dive'}
                   <ArrowRight className="w-5 h-5" />
                 </Link>
               </motion.div>
@@ -1426,8 +1426,8 @@ export default function ForClients() {
                   </div>
                   <div className="space-y-3 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-600 dark:text-gray-400">5 tests @ $99 each</span>
-                      <span className="font-semibold text-gray-900 dark:text-white">$495</span>
+                      <span className="text-gray-600 dark:text-gray-400">5 tests @ $49 each</span>
+                      <span className="font-semibold text-gray-900 dark:text-white">$245</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600 dark:text-gray-400">Time spent (2hrs @ $100/hr)</span>
@@ -1501,9 +1501,9 @@ export default function ForClients() {
                   competitor1: '2-4 weeks',
                   competitor2: '1-3 days'
                 },
-                { 
-                  feature: 'Cost per Test (5 users)', 
-                  snapptest: '$99-249', 
+                {
+                  feature: 'Cost per Test (10 users)',
+                  snapptest: '$49-149',
                   competitor1: '$500-2000',
                   competitor2: '$200-400'
                 },
@@ -1539,7 +1539,7 @@ export default function ForClients() {
                 },
                 { 
                   feature: 'Monthly Subscription', 
-                  snapptest: '✗ Pay per test', 
+                  snapptest: '✗ Pay per test ($49-299)',
                   competitor1: '$30k+ contract',
                   competitor2: '$99-299/mo'
                 },
@@ -1634,7 +1634,7 @@ export default function ForClients() {
                   company: 'E-commerce Scale-up',
                   avatar: '👨‍💼',
                   rating: 5,
-                  text: 'The video walkthroughs showed us exactly where users were getting confused. We fixed 3 critical UX issues before launch. The ROI is insane - $99 vs paying $2k for traditional testing.',
+                  text: 'The Video Insights tier showed us exactly where users were getting confused. We fixed 3 critical UX issues before launch. The ROI is insane - $149 for 10 quality tests vs paying $2k+ for traditional testing.',
                   highlight: 'fixed 3 critical issues',
                   metric: '40% better conversion'
                 },
@@ -1845,7 +1845,7 @@ export default function ForClients() {
               {[
                 {
                   question: 'How quickly will I get results?',
-                  answer: 'Most Quick Pulse tests receive their first responses within 5-10 minutes. Full results (5+ testers) typically arrive in under 20 minutes during business hours. Video tests may take slightly longer (30-60 minutes) due to recording upload time.'
+                  answer: 'Basic Survey tests are delivered within 48 hours. Video Insights tests typically arrive within 24 hours. Deep Dive tests with 20 testers are delivered in 12 hours (express delivery). Rush delivery (6 hours) is available as an add-on for $50.'
                 },
                 {
                   question: 'What types of prototypes can I test?',
@@ -1865,7 +1865,7 @@ export default function ForClients() {
                 },
                 {
                   question: 'How is pricing calculated?',
-                  answer: 'Pricing is simple: Quick Pulse tests are $99 for 5 testers ($20 per tester for additional ones). Video Walkthroughs are $249 for 5 testers ($50 per additional). Deep-Dive sessions are $499 per 30-minute session. No monthly fees or subscriptions required - only pay for tests you run.'
+                  answer: 'Pricing is simple and transparent: Basic Survey ($49 for 10 testers), Video Insights ($149 for 10 testers with AI analysis), or Deep Dive ($299 for 20 expert testers with advanced analytics). Add extra testers starting at $4 each. No monthly fees - only pay for tests you run.'
                 },
                 {
                   question: `What if I'm not satisfied with the responses?`,

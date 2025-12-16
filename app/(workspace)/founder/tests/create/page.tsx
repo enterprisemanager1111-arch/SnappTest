@@ -43,11 +43,11 @@ export default function CreateTestPage() {
   const [uploadingFile, setUploadingFile] = useState(false)
 
   // Test configuration
-  const [testType, setTestType] = useState<TestType>('quick_pulse')
+  const [testType, setTestType] = useState<TestType>('basic_survey')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [requirements, setRequirements] = useState('')
-  const [numTesters, setNumTesters] = useState(5)
+  const [numTesters, setNumTesters] = useState(10)
   
   // Assets
   const [assets, setAssets] = useState<TestAsset[]>([])
@@ -64,29 +64,32 @@ export default function CreateTestPage() {
     }
   ])
 
-  // Pricing based on test type (as per PRD)
+  // Pricing based on test type (simplified pricing)
   const getPricing = () => {
     switch (testType) {
-      case 'quick_pulse':
+      case 'basic_survey':
         return {
-          pricePerTester: 3.5, // Average $3-4 per tester
-          founderPrice: 99,
-          margin: 99 - (3.5 * numTesters)
+          pricePerTester: 1.5,
+          founderPrice: 49,
+          defaultTesters: 10,
+          margin: 49 - (1.5 * numTesters)
         }
-      case 'video_walkthrough':
+      case 'video_insights':
         return {
-          pricePerTester: 13.5, // Average $12-15 per tester
-          founderPrice: 249,
-          margin: 249 - (13.5 * numTesters)
+          pricePerTester: 4,
+          founderPrice: 149,
+          defaultTesters: 10,
+          margin: 149 - (4 * numTesters)
         }
       case 'deep_dive':
         return {
-          pricePerTester: 50, // $40-60 per tester
-          founderPrice: 499,
-          margin: 499 - (50 * 1) // Deep dive is 1 tester
+          pricePerTester: 6,
+          founderPrice: 299,
+          defaultTesters: 20,
+          margin: 299 - (6 * numTesters)
         }
       default:
-        return { pricePerTester: 3.5, founderPrice: 99, margin: 80 }
+        return { pricePerTester: 1.5, founderPrice: 49, defaultTesters: 10, margin: 30 }
     }
   }
 
@@ -285,67 +288,67 @@ export default function CreateTestPage() {
             Select Test Type
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Quick Pulse */}
+            {/* Basic Survey */}
             <button
-              onClick={() => setTestType('quick_pulse')}
+              onClick={() => { setTestType('basic_survey'); setNumTesters(10); }}
               className={`p-6 rounded-lg border-2 text-left transition-all ${
-                testType === 'quick_pulse'
+                testType === 'basic_survey'
                   ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20'
                   : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
               }`}
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                  <Zap className="w-6 h-6 text-indigo-600" />
+                <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                  <FileImage className="w-6 h-6 text-blue-600" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900 dark:text-white">
-                    Quick Pulse
+                    Basic Survey
                   </h3>
-                  <p className="text-sm text-gray-500">5 min • $99</p>
+                  <p className="text-sm text-gray-500">10 testers • $49</p>
                 </div>
               </div>
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                3-5 questions, 5 testers, text responses only. Perfect for rapid feedback.
+                Simple questionnaire, 10 testers, text responses only. Quick validation.
               </p>
               <div className="flex items-center gap-2 text-xs text-gray-500">
                 <Clock className="w-4 h-4" />
-                <span>&lt;20 min results</span>
+                <span>48-hour delivery</span>
               </div>
             </button>
 
-            {/* Video Walkthrough */}
+            {/* Video Insights */}
             <button
-              onClick={() => setTestType('video_walkthrough')}
+              onClick={() => { setTestType('video_insights'); setNumTesters(10); }}
               className={`p-6 rounded-lg border-2 text-left transition-all ${
-                testType === 'video_walkthrough'
+                testType === 'video_insights'
                   ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20'
                   : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
               }`}
             >
               <div className="flex items-center gap-3 mb-3">
                 <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-                  <FileImage className="w-6 h-6 text-purple-600" />
+                  <Zap className="w-6 h-6 text-purple-600" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900 dark:text-white">
-                    Video Walkthrough
+                    Video Insights
                   </h3>
-                  <p className="text-sm text-gray-500">10 min • $249</p>
+                  <p className="text-sm text-gray-500">10 testers • $149</p>
                 </div>
               </div>
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                Screen + audio recording, 5 testers. See exactly how users interact.
+                Screen + audio recording, 10 testers, AI-powered insights included.
               </p>
               <div className="flex items-center gap-2 text-xs text-gray-500">
                 <Clock className="w-4 h-4" />
-                <span>~1 hour results</span>
+                <span>24-hour delivery</span>
               </div>
             </button>
 
-            {/* Deep-Dive */}
+            {/* Deep Dive */}
             <button
-              onClick={() => setTestType('deep_dive')}
+              onClick={() => { setTestType('deep_dive'); setNumTesters(20); }}
               className={`p-6 rounded-lg border-2 text-left transition-all ${
                 testType === 'deep_dive'
                   ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20'
@@ -358,17 +361,17 @@ export default function CreateTestPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900 dark:text-white">
-                    Deep-Dive Session
+                    Deep Dive
                   </h3>
-                  <p className="text-sm text-gray-500">30 min • $499</p>
+                  <p className="text-sm text-gray-500">20 testers • $299</p>
                 </div>
               </div>
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                Live 30-min moderated session. Ask follow-up questions in real-time.
+                Premium testing with 20 expert testers, advanced analytics, and priority support.
               </p>
               <div className="flex items-center gap-2 text-xs text-gray-500">
                 <Clock className="w-4 h-4" />
-                <span>Scheduled or on-demand</span>
+                <span>12-hour express delivery</span>
               </div>
             </button>
           </div>

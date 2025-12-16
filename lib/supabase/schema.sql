@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS tests (
   title TEXT NOT NULL,
   description TEXT,
   requirements TEXT, -- Testing requirements/instructions
-  test_type TEXT NOT NULL CHECK (test_type IN ('quick_pulse', 'video_walkthrough', 'deep_dive')),
+  test_type TEXT NOT NULL CHECK (test_type IN ('basic_survey', 'video_insights', 'deep_dive')),
   
   -- Test status
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'active', 'collecting', 'completed', 'cancelled')),

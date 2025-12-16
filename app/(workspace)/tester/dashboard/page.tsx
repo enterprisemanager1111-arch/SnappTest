@@ -263,8 +263,8 @@ export default function TesterDashboard() {
                 className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-900 dark:text-white"
               >
                 <option value="all">All Types</option>
-                <option value="quick_pulse">Quick Pulse</option>
-                <option value="video_walkthrough">Video Walkthrough</option>
+                <option value="basic_survey">Basic Survey</option>
+                <option value="video_insights">Video Insights</option>
                 <option value="deep_dive">Deep Dive</option>
               </select>
             </div>
@@ -325,8 +325,8 @@ export default function TesterDashboard() {
                               <div className="flex items-center gap-1">
                                 <Clock className="w-4 h-4" />
                                 <span>
-                                  {test.test_type === 'quick_pulse' ? '5 min' : 
-                                   test.test_type === 'video_walkthrough' ? '15 min' : '30 min'}
+                                  {test.test_type === 'basic_survey' ? '5-7 min' :
+                                   test.test_type === 'video_insights' ? '10-15 min' : '10-15 min'}
                                 </span>
                               </div>
                             </div>

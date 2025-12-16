@@ -7,7 +7,7 @@ export type UserRole = 'founder' | 'tester' | 'client' | 'admin'
 export type SubscriptionTier = 'free' | 'starter' | 'pro' | 'team'
 export type SubscriptionStatus = 'active' | 'cancelled' | 'expired'
 
-export type TestType = 'quick_pulse' | 'video_walkthrough' | 'deep_dive'
+export type TestType = 'basic_survey' | 'video_insights' | 'deep_dive'
 export type TestStatus = 'draft' | 'active' | 'collecting' | 'completed' | 'cancelled'
 
 export type ResponseStatus = 'in_progress' | 'submitted' | 'approved' | 'rejected'

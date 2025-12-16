@@ -250,12 +250,12 @@ export default function ProjectDetail({ params }: { params: { id: string } }) {
 
   const getEstimatedTime = () => {
     switch (test.test_type) {
-      case 'quick_pulse':
-        return '5-10 minutes'
-      case 'video_walkthrough':
+      case 'basic_survey':
+        return '5-7 minutes'
+      case 'video_insights':
         return '10-15 minutes'
       case 'deep_dive':
-        return '30 minutes'
+        return '10-15 minutes'
       default:
         return 'Unknown'
     }

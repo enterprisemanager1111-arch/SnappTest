@@ -2,7 +2,7 @@
 // ENUMS & TYPES
 // ============================================
 
-export type UserRole = 'founder' | 'tester' | 'client' | 'admin'
+export type UserRole = 'founder' | 'tester' | 'admin'
 
 export type SubscriptionTier = 'free' | 'starter' | 'pro' | 'team'
 export type SubscriptionStatus = 'active' | 'cancelled' | 'expired'

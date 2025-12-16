@@ -63,10 +63,10 @@ export function Navbar() {
                 Marketplace
               </Link>
               <Link
-                href="/for-clients"
+                href="/for-founders"
                 className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
               >
-                For Clients
+                For Founders
               </Link>
               <Link
                 href="/for-testers"
@@ -106,15 +106,6 @@ export function Navbar() {
                     Earnings
                   </Link>
                 </>
-              )}
-              {user && profile?.role === 'client' && (
-                <Link
-                  href="/client/dashboard"
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                >
-                  <Briefcase className="w-4 h-4" />
-                  Dashboard
-                </Link>
               )}
             </div>
           </div>
@@ -212,11 +203,11 @@ export function Navbar() {
                   Marketplace
                 </Link>
                 <Link
-                  href="/for-clients"
+                  href="/for-founders"
                   onClick={closeMobileMenu}
                   className="block px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
                 >
-                  For Clients
+                  For Founders
                 </Link>
                 <Link
                   href="/for-testers"
@@ -261,16 +252,6 @@ export function Navbar() {
                       Earnings
                     </Link>
                   </>
-                )}
-                {user && profile?.role === 'client' && (
-                  <Link
-                    href="/client/dashboard"
-                    onClick={closeMobileMenu}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                  >
-                    <Briefcase className="w-4 h-4" />
-                    Dashboard
-                  </Link>
                 )}
               </div>
             </motion.div>

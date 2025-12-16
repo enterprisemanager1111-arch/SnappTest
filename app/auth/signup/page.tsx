@@ -41,8 +41,8 @@ function SignUpForm() {
         router.push('/founder/dashboard')
       } else if (role === 'tester') {
         router.push('/tester/dashboard')
-      } else if (role === 'client') {
-        router.push('/client/dashboard')
+      } else if (role === 'admin') {
+        router.push('/admin/dashboard')
       } else {
         // Fallback to marketplace for any other role
         router.push('/marketplace')

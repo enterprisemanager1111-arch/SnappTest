@@ -164,13 +164,13 @@ export default function Marketplace() {
                 ? 'There are no active projects at the moment. Check back later!'
                 : `No ${filter} projects available.`}
             </p>
-            {profile?.role === 'client' && (
+            {profile?.role === 'founder' && (
               <motion.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
                 <Link
-                  href="/client/dashboard"
+                  href="/founder/dashboard"
                   className="inline-block mt-4 px-6 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 shadow-md hover:shadow-lg transition-all"
                 >
                   Post Your First Project

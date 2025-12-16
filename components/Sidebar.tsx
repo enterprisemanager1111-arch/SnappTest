@@ -133,37 +133,6 @@ export function Sidebar() {
           }
         ]
 
-      case 'client':
-        return [
-          {
-            label: 'Dashboard',
-            href: '/client/dashboard',
-            icon: <LayoutDashboard className="w-5 h-5" />
-          },
-          {
-            label: 'Projects',
-            href: '/client/projects',
-            icon: <TestTube className="w-5 h-5" />,
-            subItems: [
-              {
-                label: 'Upload Project',
-                href: '/client/projects/upload',
-                icon: <PlusCircle className="w-4 h-4" />
-              }
-            ]
-          },
-          {
-            label: 'Testers',
-            href: '/client/testers',
-            icon: <Users className="w-5 h-5" />
-          },
-          {
-            label: 'Profile',
-            href: '/client/profile',
-            icon: <User className="w-5 h-5" />
-          }
-        ]
-
       case 'admin':
         return [
           {
@@ -182,9 +151,19 @@ export function Sidebar() {
             icon: <TestTube className="w-5 h-5" />
           },
           {
+            label: 'Transactions',
+            href: '/admin/transactions',
+            icon: <DollarSign className="w-5 h-5" />
+          },
+          {
             label: 'Analytics',
             href: '/admin/analytics',
             icon: <BarChart3 className="w-5 h-5" />
+          },
+          {
+            label: 'Settings',
+            href: '/admin/settings',
+            icon: <CreditCard className="w-5 h-5" />
           }
         ]
 

@@ -90,7 +90,7 @@ export function Footer() {
             <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Product</h3>
             <ul className="space-y-3">
               {[
-                { href: '/for-clients', label: 'For Clients' },
+                { href: '/for-founders', label: 'For Founders' },
                 { href: '/for-testers', label: 'For Testers' },
                 { href: '/marketplace', label: 'Marketplace' },
                 { href: '/#how-it-works', label: 'How It Works' }

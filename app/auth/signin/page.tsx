@@ -34,8 +34,8 @@ export default function SignIn() {
         router.push('/founder/dashboard')
       } else if (profile.role === 'tester') {
         router.push('/tester/dashboard')
-      } else if (profile.role === 'client') {
-        router.push('/client/dashboard')
+      } else if (profile.role === 'admin') {
+        router.push('/admin/dashboard')
       } else {
         // Fallback to marketplace if role is not recognized
         router.push('/marketplace')

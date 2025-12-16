@@ -793,7 +793,7 @@ export default function Home() {
           <div className="grid md:grid-cols-2 gap-12 lg:gap-20">
             {/* For Founders */}
             <motion.div
-              id="for-clients"
+              id="for-founders"
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}

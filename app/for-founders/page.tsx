@@ -1482,15 +1482,15 @@ export default function ForClients() {
             <div className="max-w-6xl mx-auto overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 shadow-2xl">
               {/* Table Header */}
               <div className="grid grid-cols-4 bg-gradient-primary text-white">
-                <div className="p-6 font-semibold">Feature</div>
+                <div className="p-3 sm:p-6 text-xs sm:text-base font-semibold">Feature</div>
                 <motion.div 
-                  className="p-6 text-center font-bold text-lg border-x border-white/20"
+                  className="p-3 sm:p-6 text-center font-bold text-sm sm:text-lg border-x border-white/20"
                   whileHover={{ scale: 1.02 }}
                 >
                   ✨ SnapTest
                 </motion.div>
-                <div className="p-6 text-center font-semibold border-r border-white/20">UserTesting</div>
-                <div className="p-6 text-center font-semibold">Maze/Lyssna</div>
+                <div className="p-3 sm:p-6 text-center text-xs sm:text-base font-semibold border-r border-white/20">UserTesting</div>
+                <div className="p-3 sm:p-6 text-center text-xs sm:text-base font-semibold">Maze/Lyssna</div>
               </div>
 
               {/* Table Rows */}
@@ -1564,32 +1564,32 @@ export default function ForClients() {
                   transition={{ duration: 0.4, delay: index * 0.05 }}
                   className={`grid grid-cols-4 ${index % 2 === 0 ? 'bg-gray-50 dark:bg-gray-900' : 'bg-white dark:bg-gray-950'} hover:bg-blue-50 dark:hover:bg-blue-950/10 transition-colors`}
                 >
-                  <div className="p-6 font-medium text-gray-900 dark:text-white">
+                  <div className="p-3 sm:p-6 font-medium text-xs sm:text-base text-gray-900 dark:text-white">
                     {row.feature}
                   </div>
-                  <div className="p-6 text-center border-x border-gray-200 dark:border-gray-800">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-semibold text-sm">
-                      <Check className="w-4 h-4" />
-                      {row.snapptest}
+                  <div className="p-3 sm:p-6 text-center border-x border-gray-200 dark:border-gray-800">
+                    <div className="inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-semibold text-xs sm:text-sm">
+                      <Check className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                      <span className="whitespace-nowrap">{row.snapptest}</span>
                     </div>
                   </div>
-                  <div className="p-6 text-center text-gray-600 dark:text-gray-400 text-sm border-r border-gray-200 dark:border-gray-800">
+                  <div className="p-3 sm:p-6 text-center text-gray-600 dark:text-gray-400 text-xs sm:text-sm border-r border-gray-200 dark:border-gray-800">
                     {row.competitor1.includes('✗') || row.competitor1.includes('Manual') || row.competitor1.includes('weeks') || row.competitor1.includes('days') || row.competitor1.includes('30k') ? (
-                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
-                        <X className="w-4 h-4" />
-                        {row.competitor1.replace('✗', '').trim()}
+                      <div className="inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                        <X className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                        <span className="whitespace-nowrap">{row.competitor1.replace('✗', '').trim()}</span>
                       </div>
                     ) : (
-                      <span>{row.competitor1}</span>
+                      <span className="whitespace-nowrap">{row.competitor1}</span>
                     )}
                   </div>
-                  <div className="p-6 text-center text-gray-600 dark:text-gray-400 text-sm">
+                  <div className="p-3 sm:p-6 text-center text-gray-600 dark:text-gray-400 text-xs sm:text-sm">
                     {row.competitor2.includes('✗') || row.competitor2.includes('Limited') || row.competitor2.includes('days') ? (
-                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
-                        {row.competitor2}
+                      <div className="inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 rounded-full bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400">
+                        <span className="whitespace-nowrap">{row.competitor2}</span>
                       </div>
                     ) : (
-                      <span>{row.competitor2}</span>
+                      <span className="whitespace-nowrap">{row.competitor2}</span>
                     )}
                   </div>
                 </motion.div>

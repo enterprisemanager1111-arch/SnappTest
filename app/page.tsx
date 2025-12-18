@@ -233,14 +233,14 @@ export default function Home() {
     <>
       {/* Scroll Progress Indicator */}
       <motion.div
-        className="fixed top-0 left-0 right-0 h-1 bg-gradient-primary z-50 origin-left"
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-primary z-50 origin-left z-60"
         style={{ scaleX }}
       />
       
       <Navbar />
       <div className="min-h-screen pt-16 md:pt-18">
         {/* Hero Section */}
-      <section className="relative pt-20 pb-32 overflow-hidden">
+      <section className="relative min-h-[calc(100vh-64px)] pt-20 pb-32 overflow-hidden flex items-center justify-center">
         {/* Animated gradient orbs */}
         <motion.div 
           className="absolute top-1/4 -left-20 w-96 h-96 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 dark:from-blue-500/10 dark:to-indigo-500/10 rounded-full filter blur-3xl"
@@ -1031,14 +1031,14 @@ export default function Home() {
             <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl">
               {/* Table Header */}
               <div className="grid grid-cols-3 bg-gradient-primary text-white">
-                <div className="p-6 text-center font-semibold">Feature</div>
+                <div className="p-3 sm:p-6 text-center text-xs sm:text-base font-semibold">Feature</div>
                 <motion.div 
-                  className="p-6 text-center font-bold text-lg border-x border-white/20"
+                  className="p-3 sm:p-6 text-center font-bold text-sm sm:text-lg border-x border-white/20"
                   whileHover={{ scale: 1.05 }}
                 >
                   ✨ SnappTest
                 </motion.div>
-                <div className="p-6 text-center font-semibold">Traditional Testing</div>
+                <div className="p-3 sm:p-6 text-center text-xs sm:text-base font-semibold">Traditional Testing</div>
               </div>
 
               {/* Table Rows */}
@@ -1058,19 +1058,19 @@ export default function Home() {
                   transition={{ duration: 0.4, delay: index * 0.1 }}
                   className={`grid grid-cols-3 ${index % 2 === 0 ? 'bg-gray-50 dark:bg-gray-900' : 'bg-white dark:bg-gray-950'}`}
                 >
-                  <div className="p-6 font-medium text-gray-900 dark:text-white">
+                  <div className="p-3 sm:p-6 font-medium text-sm sm:text-base text-gray-900 dark:text-white">
                     {row.feature}
                   </div>
-                  <div className="p-6 text-center border-x border-gray-200 dark:border-gray-800">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-semibold">
-                      <Check className="w-4 h-4" />
-                      {row.snapptest}
+                  <div className="p-3 sm:p-6 text-center border-x border-gray-200 dark:border-gray-800">
+                    <div className="inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs sm:text-base font-semibold">
+                      <Check className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                      <span className="whitespace-nowrap">{row.snapptest}</span>
                     </div>
                   </div>
-                  <div className="p-6 text-center text-gray-600 dark:text-gray-400">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
-                      <X className="w-4 h-4" />
-                      {row.traditional}
+                  <div className="p-3 sm:p-6 text-center text-gray-600 dark:text-gray-400">
+                    <div className="inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1 sm:py-2 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 text-xs sm:text-base">
+                      <X className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                      <span className="whitespace-nowrap">{row.traditional}</span>
                     </div>
                   </div>
                 </motion.div>

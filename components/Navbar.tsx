@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTheme } from '@/contexts/ThemeContext'
-import { LogOut, User, Briefcase, TestTube, Moon, Sun, Menu, X, DollarSign } from 'lucide-react'
+import { LogOut, User, Briefcase, TestTube, Moon, Sun, Menu, X, DollarSign, UserPlus, UserCircle } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
 
@@ -167,16 +167,31 @@ export function Navbar() {
               <div className="flex items-center gap-3">
                 <Link
                   href="/auth/signin"
-                  className="text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                  className="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                 >
                   Sign In
                 </Link>
+                
+                <Link
+                  href="/auth/signin"
+                  className="block md:hidden text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  <UserCircle className="w-5 h-5" />
+                </Link>
+
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Link
                     href="/auth/signup"
-                    className="px-4 py-2 text-sm font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-lg shadow-md hover:shadow-lg transition-all"
+                    className="hidden md:block px-4 py-2 text-sm font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-lg shadow-md hover:shadow-lg transition-all"
                   >
                     Get Started
+                  </Link>
+
+                  <Link
+                    href="/auth/signup"
+                    className="block md:hidden px-4 py-2 text-sm font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-lg shadow-md hover:shadow-lg transition-all"
+                  >
+                    <UserPlus className="w-5 h-5" />
                   </Link>
                 </motion.div>
               </div>

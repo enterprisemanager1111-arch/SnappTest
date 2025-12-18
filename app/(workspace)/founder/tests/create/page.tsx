@@ -461,58 +461,58 @@ export default function CreateTestPage() {
           </h2>
 
           {/* Asset Type Selector */}
-          <div className="flex gap-2 mb-4">
+          <div className="flex flex-wrap gap-2 mb-4">
             <button
               onClick={() => setAssetType('url')}
-              className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2 rounded-lg flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center min-w-0 ${
                 assetType === 'url'
                   ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
               }`}
             >
-              <LinkIcon className="w-4 h-4" />
-              URL
+              <LinkIcon className="w-4 h-4 flex-shrink-0" />
+              <span className="whitespace-nowrap">URL</span>
             </button>
             <button
               onClick={() => setAssetType('screenshot')}
-              className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2 rounded-lg flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center min-w-0 ${
                 assetType === 'screenshot'
                   ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
               }`}
             >
-              <FileImage className="w-4 h-4" />
-              Upload File
+              <FileImage className="w-4 h-4 flex-shrink-0" />
+              <span className="whitespace-nowrap">Upload File</span>
             </button>
             <button
               onClick={() => setAssetType('figma')}
-              className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2 rounded-lg flex items-center gap-1.5 sm:gap-2 text-sm sm:text-base flex-1 sm:flex-initial justify-center min-w-0 ${
                 assetType === 'figma'
                   ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
               }`}
             >
-              <Figma className="w-4 h-4" />
-              Figma
+              <Figma className="w-4 h-4 flex-shrink-0" />
+              <span className="whitespace-nowrap">Figma</span>
             </button>
           </div>
 
           {/* URL or Figma Input */}
           {(assetType === 'url' || assetType === 'figma') && (
-            <div className="flex gap-2 mb-4">
+            <div className="flex flex-col sm:flex-row gap-2 mb-4">
               <input
                 type="url"
                 value={assetInput}
                 onChange={(e) => setAssetInput(e.target.value)}
                 placeholder={assetType === 'figma' ? 'Paste Figma link...' : 'Paste URL...'}
-                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                className="flex-1 px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
               />
               <button
                 onClick={addAsset}
                 disabled={!assetInput.trim()}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base whitespace-nowrap"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 flex-shrink-0" />
                 Add
               </button>
             </div>

@@ -1,5 +1,4 @@
 // Stripe client-side utilities
-// Install: pnpm add @stripe/stripe-js
 
 import { loadStripe, Stripe } from '@stripe/stripe-js'
 

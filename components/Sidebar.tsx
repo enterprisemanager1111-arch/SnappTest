@@ -20,7 +20,8 @@ import {
   Moon,
   Sun,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  Settings,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -156,6 +157,11 @@ export function Sidebar() {
             icon: <DollarSign className="w-5 h-5" />
           },
           {
+            label: 'Subscription Plans',
+            href: '/admin/subscription-plans',
+            icon: <CreditCard className="w-5 h-5" />
+          },
+          {
             label: 'Analytics',
             href: '/admin/analytics',
             icon: <BarChart3 className="w-5 h-5" />
@@ -163,7 +169,7 @@ export function Sidebar() {
           {
             label: 'Settings',
             href: '/admin/settings',
-            icon: <CreditCard className="w-5 h-5" />
+            icon: <Settings className="w-5 h-5" />
           }
         ]
 

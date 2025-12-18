@@ -1,11 +1,13 @@
 // Stripe configuration
-// Note: Install stripe package with: pnpm add stripe @stripe/stripe-js
 
 export const STRIPE_CONFIG = {
   publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '',
   secretKey: process.env.STRIPE_SECRET_KEY || '',
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
 }
+
+// Subscription plan type (can be used on client side)
+export type SubscriptionPlan = 'free' | 'starter' | 'pro' | 'team'
 
 // Simple 3-Tier Pricing Structure
 export const TEST_PRICING = {

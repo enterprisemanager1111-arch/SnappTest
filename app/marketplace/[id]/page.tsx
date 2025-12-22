@@ -33,13 +33,14 @@ interface Answer {
   answer_choice: string | null
 }
 
-export default function ProjectDetail({ params }: { params: { id: string } }) {
+export default function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const { user, profile } = useAuth()
   const router = useRouter()
   const [test, setTest] = useState<TestWithDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [hasSubmitted, setHasSubmitted] = useState(false)
+  const [testId, setTestId] = useState<string | null>(null)
   
   // For structured tests with questions
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
@@ -51,10 +52,21 @@ export default function ProjectDetail({ params }: { params: { id: string } }) {
   const [startTime] = useState(Date.now())
 
   useEffect(() => {
-    fetchTestDetails()
-  }, [params.id, user])
+    // Unwrap the params promise
+    params.then((resolvedParams) => {
+      setTestId(resolvedParams.id)
+    })
+  }, [params])
+
+  useEffect(() => {
+    if (testId) {
+      fetchTestDetails()
+    }
+  }, [testId, user])
 
   const fetchTestDetails = async () => {
+    if (!testId) return
+    
     try {
       // Fetch test with related data
       const { data: testData, error: testError } = await supabase
@@ -65,7 +77,7 @@ export default function ProjectDetail({ params }: { params: { id: string } }) {
           test_assets(*),
           test_responses(*)
         `)
-        .eq('id', params.id)
+        .eq('id', testId)
         .single()
 
       if (testError) throw testError
@@ -159,7 +171,7 @@ export default function ProjectDetail({ params }: { params: { id: string } }) {
 
   const handleSubmitTest = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user || !profile || profile.role !== 'tester') {
+    if (!user || !profile || profile.role !== 'tester' || !testId) {
       alert('Please sign in as a tester to submit')
       return
     }
@@ -177,7 +189,7 @@ export default function ProjectDetail({ params }: { params: { id: string } }) {
       const { data: responseData, error: responseError } = await supabase
         .from('test_responses')
         .insert({
-          test_id: params.id,
+          test_id: testId,
           tester_id: user.id,
           status: 'submitted',
           test_results: testResults || 'Structured test response',

@@ -46,22 +46,34 @@ interface TestWithDetails extends Test {
   responses?: ResponseWithDetails[]
 }
 
-export default function FounderTestDetail({ params }: { params: { id: string } }) {
+export default function FounderTestDetail({ params }: { params: Promise<{ id: string }> }) {
   const { user, profile } = useAuth()
   const router = useRouter()
   const [test, setTest] = useState<TestWithDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [selectedResponse, setSelectedResponse] = useState<ResponseWithDetails | null>(null)
+  const [testId, setTestId] = useState<string | null>(null)
+
+  useEffect(() => {
+    // Unwrap the params promise
+    params.then((resolvedParams) => {
+      setTestId(resolvedParams.id)
+    })
+  }, [params])
 
   useEffect(() => {
     if (!user || profile?.role !== 'founder') {
       router.push('/')
       return
     }
-    fetchTestDetails()
-  }, [user, profile])
+    if (testId) {
+      fetchTestDetails()
+    }
+  }, [user, profile, testId])
 
   const fetchTestDetails = async () => {
+    if (!testId) return
+    
     try {
       const { data, error } = await supabase
         .from('tests')
@@ -78,7 +90,7 @@ export default function FounderTestDetail({ params }: { params: { id: string } }
             )
           )
         `)
-        .eq('id', params.id)
+        .eq('id', testId)
         .single()
 
       if (error) throw error

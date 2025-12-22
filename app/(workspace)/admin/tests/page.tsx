@@ -439,9 +439,9 @@ export default function AdminTests() {
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex items-center justify-end gap-2">
                           <Link
-                            href={`/founder/tests/${test.id}`}
+                            href={`/admin/tests/${test.id}`}
                             className="p-2 text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
-                            title="View test"
+                            title="View & edit test"
                           >
                             <Eye className="w-4 h-4" />
                           </Link>

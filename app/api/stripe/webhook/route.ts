@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import Stripe from 'stripe'
-import { constructWebhookEvent } from '@/lib/stripe/server'
+import { constructWebhookEvent, stripe } from '@/lib/stripe/server'
 
 // Initialize Supabase with service role for admin operations
 const supabaseAdmin = createClient(
@@ -20,6 +20,51 @@ async function getPlanSlugFromPriceId(priceId: string): Promise<string> {
     .single()
 
   return plan?.slug || 'free'
+}
+
+/**
+ * Map Stripe subscription status to our database status
+ */
+function mapSubscriptionStatus(
+  stripeStatus: Stripe.Subscription.Status,
+  cancelAtPeriodEnd: boolean
+): 'active' | 'cancelled' | 'expired' {
+  if (stripeStatus === 'active' && !cancelAtPeriodEnd) {
+    return 'active'
+  }
+  if (stripeStatus === 'active' && cancelAtPeriodEnd) {
+    return 'cancelled' // Will cancel at end of period
+  }
+  if (stripeStatus === 'canceled') {
+    return 'cancelled'
+  }
+  if (['past_due', 'unpaid', 'incomplete', 'incomplete_expired'].includes(stripeStatus)) {
+    return 'expired'
+  }
+  // For trialing, paused, etc. treat as active
+  if (stripeStatus === 'trialing') {
+    return 'active'
+  }
+  return 'expired'
+}
+
+/**
+ * Map Stripe subscription status to subscriptions table status
+ */
+function mapDetailedSubscriptionStatus(
+  stripeStatus: Stripe.Subscription.Status
+): 'active' | 'cancelled' | 'past_due' | 'unpaid' | 'trialing' | 'incomplete' {
+  const statusMap: Record<string, 'active' | 'cancelled' | 'past_due' | 'unpaid' | 'trialing' | 'incomplete'> = {
+    active: 'active',
+    canceled: 'cancelled',
+    past_due: 'past_due',
+    unpaid: 'unpaid',
+    trialing: 'trialing',
+    incomplete: 'incomplete',
+    incomplete_expired: 'incomplete',
+    paused: 'active', // Treat paused as active for our purposes
+  }
+  return statusMap[stripeStatus] || 'incomplete'
 }
 
 export async function POST(request: NextRequest) {
@@ -43,6 +88,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    console.log(`Processing webhook event: ${event.type} (${event.id})`)
+
     // Handle different event types
     switch (event.type) {
       // Subscription Events
@@ -65,9 +112,9 @@ export async function POST(request: NextRequest) {
         break
       }
 
-      case 'invoice.paid': {
+      case 'invoice.payment_succeeded': {
         const invoice = event.data.object as Stripe.Invoice
-        await handleInvoicePaid(invoice)
+        await handleInvoicePaymentSucceeded(invoice)
         break
       }
 
@@ -141,75 +188,151 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
       currency: 'USD',
       status: 'completed',
       test_id: testId,
-      stripe_payment_intent_id: session.payment_intent as string,
+      stripe_payment_intent_id: typeof session.payment_intent === 'string' 
+        ? session.payment_intent 
+        : session.payment_intent?.id || null,
       description: `Payment for test: ${testId}`,
     })
+
+    console.log(`Test payment completed for test ${testId}`)
   }
 
-  // For subscription checkouts, the subscription events will handle the update
+  // For subscription checkouts, ensure subscription metadata is propagated
+  // The subscription events will handle the main update, but we can verify
+  if (session.mode === 'subscription' && session.subscription) {
+    const subscriptionId = typeof session.subscription === 'string'
+      ? session.subscription
+      : session.subscription.id
+
+    try {
+      // Ensure the subscription has user_id in metadata
+      await stripe.subscriptions.update(subscriptionId, {
+        metadata: {
+          user_id: userId,
+        },
+      })
+      console.log(`Ensured user_id metadata on subscription ${subscriptionId}`)
+    } catch (error) {
+      console.error('Error updating subscription metadata:', error)
+    }
+  }
 }
 
 async function handleSubscriptionChange(subscription: Stripe.Subscription) {
   const userId = subscription.metadata?.user_id
-  
-  if (!userId) {
-    // Try to find user by customer ID
-    const customerId = subscription.customer as string
+  const customerId = typeof subscription.customer === 'string'
+    ? subscription.customer
+    : subscription.customer.id
+
+  let targetUserId = userId
+
+  // If no user_id in metadata, try to find user by customer ID
+  if (!targetUserId) {
     const { data: profile } = await supabaseAdmin
       .from('profiles')
       .select('id')
       .eq('stripe_customer_id', customerId)
       .single()
-    
+
     if (!profile) {
       console.error('Could not find user for subscription:', subscription.id)
       return
     }
-    
-    await updateUserSubscription(profile.id, subscription)
-  } else {
-    await updateUserSubscription(userId, subscription)
+    targetUserId = profile.id
   }
+
+  await updateUserSubscription(targetUserId, subscription, customerId)
 }
 
-async function updateUserSubscription(userId: string, subscription: Stripe.Subscription) {
+async function updateUserSubscription(
+  userId: string,
+  subscription: Stripe.Subscription,
+  customerId: string
+) {
   // Get the price ID from the subscription
-  const priceId = subscription.items.data[0]?.price.id
-  
+  const subscriptionItem = subscription.items.data[0]
+  const priceId = subscriptionItem?.price.id
+
+  if (!priceId) {
+    console.error('No price ID found in subscription:', subscription.id)
+    return
+  }
+
   // Look up the plan slug from the database using the price ID
   const planSlug = await getPlanSlugFromPriceId(priceId)
 
-  // Determine subscription status
-  let subscriptionStatus: 'active' | 'cancelled' | 'expired' = 'active'
-  if (subscription.status === 'canceled' || subscription.cancel_at_period_end) {
-    subscriptionStatus = 'cancelled'
-  } else if (subscription.status === 'past_due' || subscription.status === 'unpaid') {
-    subscriptionStatus = 'expired'
-  }
+  // Map subscription status
+  const profileStatus = mapSubscriptionStatus(
+    subscription.status,
+    subscription.cancel_at_period_end
+  )
+  const detailedStatus = mapDetailedSubscriptionStatus(subscription.status)
 
-  // Access current_period_end safely
-  const currentPeriodEnd = (subscription as any).current_period_end as number | undefined
+  // Get current period from subscription item (Stripe API structure)
+  // In newer Stripe API versions, period is on the subscription item
+  const subAny = subscription as unknown as Record<string, unknown>
+  const periodEnd = subAny.current_period_end as number | undefined
+  const periodStart = subAny.current_period_start as number | undefined
 
-  // Update user profile
-  const { error } = await supabaseAdmin
+  const currentPeriodEnd = periodEnd
+    ? new Date(periodEnd * 1000).toISOString()
+    : null
+
+  const currentPeriodStart = periodStart
+    ? new Date(periodStart * 1000).toISOString()
+    : null
+
+  // Update user profile with subscription info
+  const { error: profileError } = await supabaseAdmin
     .from('profiles')
     .update({
       subscription_tier: planSlug,
-      subscription_status: subscriptionStatus,
-      subscription_expires_at: currentPeriodEnd
-        ? new Date(currentPeriodEnd * 1000).toISOString()
-        : null,
+      subscription_status: profileStatus,
+      subscription_expires_at: currentPeriodEnd,
       stripe_subscription_id: subscription.id,
+      stripe_customer_id: customerId,
     })
     .eq('id', userId)
 
-  if (error) {
-    console.error('Error updating user subscription:', error)
+  if (profileError) {
+    console.error('Error updating user profile:', profileError)
   }
+
+  // Upsert into subscriptions table for detailed tracking
+  const { error: subscriptionError } = await supabaseAdmin
+    .from('subscriptions')
+    .upsert(
+      {
+        user_id: userId,
+        stripe_subscription_id: subscription.id,
+        stripe_customer_id: customerId,
+        stripe_price_id: priceId,
+        plan: planSlug,
+        status: detailedStatus,
+        current_period_start: currentPeriodStart,
+        current_period_end: currentPeriodEnd,
+        cancel_at_period_end: subscription.cancel_at_period_end,
+        metadata: {
+          stripe_status: subscription.status,
+          created: subscription.created,
+        },
+      },
+      {
+        onConflict: 'stripe_subscription_id',
+      }
+    )
+
+  if (subscriptionError) {
+    console.error('Error upserting subscription record:', subscriptionError)
+  }
+
+  console.log(`Subscription ${subscription.id} updated for user ${userId}: ${planSlug} (${profileStatus})`)
 }
 
 async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  const customerId = subscription.customer as string
+  const customerId = typeof subscription.customer === 'string'
+    ? subscription.customer
+    : subscription.customer.id
 
   // Find user by customer ID
   const { data: profile } = await supabaseAdmin
@@ -224,7 +347,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
   }
 
   // Downgrade to free tier
-  const { error } = await supabaseAdmin
+  const { error: profileError } = await supabaseAdmin
     .from('profiles')
     .update({
       subscription_tier: 'free',
@@ -234,8 +357,21 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     })
     .eq('id', profile.id)
 
-  if (error) {
-    console.error('Error downgrading user subscription:', error)
+  if (profileError) {
+    console.error('Error downgrading user subscription:', profileError)
+  }
+
+  // Update subscriptions table
+  const { error: subscriptionError } = await supabaseAdmin
+    .from('subscriptions')
+    .update({
+      status: 'cancelled',
+      cancel_at_period_end: false,
+    })
+    .eq('stripe_subscription_id', subscription.id)
+
+  if (subscriptionError) {
+    console.error('Error updating subscription record:', subscriptionError)
   }
 
   // Record transaction
@@ -248,13 +384,33 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
     description: 'Subscription cancelled',
     metadata: { subscription_id: subscription.id },
   })
+
+  console.log(`Subscription ${subscription.id} deleted for user ${profile.id}`)
 }
 
-async function handleInvoicePaid(invoice: Stripe.Invoice) {
-  const subscriptionId = (invoice as any).subscription as string | undefined
-  if (!subscriptionId) return
+async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
+  // Access invoice properties that may not be in TypeScript types
+  const invoiceAny = invoice as unknown as Record<string, unknown>
+  
+  // Get subscription ID from invoice
+  const subscriptionRaw = invoiceAny.subscription
+  const subscriptionId = typeof subscriptionRaw === 'string'
+    ? subscriptionRaw
+    : (subscriptionRaw as { id?: string } | null)?.id
 
-  const customerId = invoice.customer as string
+  if (!subscriptionId) {
+    console.log('Invoice payment succeeded without subscription:', invoice.id)
+    return
+  }
+
+  const customerId = typeof invoice.customer === 'string'
+    ? invoice.customer
+    : invoice.customer?.id
+
+  if (!customerId) {
+    console.error('No customer ID in invoice:', invoice.id)
+    return
+  }
 
   // Find user by customer ID
   const { data: profile } = await supabaseAdmin
@@ -268,27 +424,95 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
     return
   }
 
+  // Fetch the subscription to update period dates
+  try {
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+    const subAny = subscription as unknown as Record<string, unknown>
+    
+    const periodEnd = subAny.current_period_end as number | undefined
+    const periodStart = subAny.current_period_start as number | undefined
+    
+    const currentPeriodEnd = periodEnd
+      ? new Date(periodEnd * 1000).toISOString()
+      : null
+
+    const currentPeriodStart = periodStart
+      ? new Date(periodStart * 1000).toISOString()
+      : null
+
+    // Update profile with new period end
+    await supabaseAdmin
+      .from('profiles')
+      .update({
+        subscription_status: 'active',
+        subscription_expires_at: currentPeriodEnd,
+      })
+      .eq('id', profile.id)
+
+    // Update subscriptions table
+    await supabaseAdmin
+      .from('subscriptions')
+      .update({
+        status: 'active',
+        current_period_start: currentPeriodStart,
+        current_period_end: currentPeriodEnd,
+      })
+      .eq('stripe_subscription_id', subscriptionId)
+  } catch (error) {
+    console.error('Error fetching subscription for invoice:', error)
+  }
+
   // Record subscription payment transaction
+  const amountPaid = invoice.amount_paid || 0
+  const invoiceLines = invoice.lines?.data || []
+  const lineDescription = invoiceLines[0]?.description || 'Subscription payment'
+  
+  // Get payment intent from invoice
+  const paymentIntentRaw = invoiceAny.payment_intent
+  const paymentIntentId = typeof paymentIntentRaw === 'string'
+    ? paymentIntentRaw
+    : (paymentIntentRaw as { id?: string } | null)?.id || null
+
   await supabaseAdmin.from('transactions').insert({
     user_id: profile.id,
     transaction_type: 'subscription',
-    amount: ((invoice as any).amount_paid || 0) / 100,
-    currency: 'USD',
+    amount: amountPaid / 100,
+    currency: (invoice.currency || 'usd').toUpperCase(),
     status: 'completed',
-    stripe_payment_intent_id: (invoice as any).payment_intent as string,
-    description: `Subscription payment - ${(invoice as any).lines?.data?.[0]?.description || 'Monthly'}`,
+    stripe_payment_intent_id: paymentIntentId,
+    description: lineDescription,
     metadata: {
       invoice_id: invoice.id,
       subscription_id: subscriptionId,
+      billing_reason: invoice.billing_reason,
     },
   })
+
+  console.log(`Invoice ${invoice.id} paid for user ${profile.id}`)
 }
 
 async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
-  const subscriptionId = (invoice as any).subscription as string | undefined
-  if (!subscriptionId) return
+  // Access invoice properties that may not be in TypeScript types
+  const invoiceAny = invoice as unknown as Record<string, unknown>
+  
+  const subscriptionRaw = invoiceAny.subscription
+  const subscriptionId = typeof subscriptionRaw === 'string'
+    ? subscriptionRaw
+    : (subscriptionRaw as { id?: string } | null)?.id
 
-  const customerId = invoice.customer as string
+  if (!subscriptionId) {
+    console.log('Invoice payment failed without subscription:', invoice.id)
+    return
+  }
+
+  const customerId = typeof invoice.customer === 'string'
+    ? invoice.customer
+    : invoice.customer?.id
+
+  if (!customerId) {
+    console.error('No customer ID in failed invoice:', invoice.id)
+    return
+  }
 
   // Find user by customer ID
   const { data: profile } = await supabaseAdmin
@@ -302,7 +526,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
     return
   }
 
-  // Update subscription status
+  // Update profile subscription status
   await supabaseAdmin
     .from('profiles')
     .update({
@@ -310,12 +534,20 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
     })
     .eq('id', profile.id)
 
+  // Update subscriptions table
+  await supabaseAdmin
+    .from('subscriptions')
+    .update({
+      status: 'past_due',
+    })
+    .eq('stripe_subscription_id', subscriptionId)
+
   // Record failed transaction
   await supabaseAdmin.from('transactions').insert({
     user_id: profile.id,
     transaction_type: 'subscription',
-    amount: ((invoice as any).amount_due || 0) / 100,
-    currency: 'USD',
+    amount: (invoice.amount_due || 0) / 100,
+    currency: (invoice.currency || 'usd').toUpperCase(),
     status: 'failed',
     description: 'Subscription payment failed',
     metadata: {
@@ -323,6 +555,8 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
       subscription_id: subscriptionId,
     },
   })
+
+  console.log(`Invoice ${invoice.id} payment failed for user ${profile.id}`)
 }
 
 async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent) {

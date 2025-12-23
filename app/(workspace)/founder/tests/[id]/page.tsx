@@ -202,9 +202,8 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
     (test.responses?.filter(r => r.founder_rating).length || 1)
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
+    <div className="w-full">
+      {/* Header */}
         <div className="mb-6">
           <Link
             href="/founder/dashboard"
@@ -508,13 +507,16 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
                   <Download className="w-4 h-4" />
                   Export Results
                 </button>
-                <Link
-                  href={`/marketplace/${test.id}`}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <Eye className="w-4 h-4" />
-                  View Public Page
-                </Link>
+                {(test.status === 'active' || test.status === 'collecting') && (
+                  <Link
+                    href={`/marketplace/${test.id}`}
+                    target="_blank"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <Eye className="w-4 h-4" />
+                    View in Marketplace
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -544,7 +546,6 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
             )}
           </div>
         </div>
-      </div>
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase/client'
 import { TestSubmission, Project } from '@/lib/types/database.types'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, Filter, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
+import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, Filter, CheckCircle, XCircle, AlertCircle, Activity, Target } from 'lucide-react'
 
 interface SubmissionWithProject extends TestSubmission {
   project?: Project
@@ -142,8 +142,7 @@ export default function TesterDashboard() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
             Tester Workspace
@@ -155,7 +154,7 @@ export default function TesterDashboard() {
 
         {/* Stats Dashboard */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg shadow-md p-6 border border-indigo-200 dark:border-indigo-800 hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Total Tests
@@ -165,9 +164,12 @@ export default function TesterDashboard() {
             <p className="text-3xl font-bold text-gray-900 dark:text-white">
               {stats.total}
             </p>
+            <div className="mt-2 h-1 bg-indigo-200 dark:bg-indigo-900/40 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-indigo-600 to-purple-600" style={{ width: '100%' }}></div>
+            </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-lg shadow-md p-6 border border-yellow-200 dark:border-yellow-800 hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Pending
@@ -177,9 +179,12 @@ export default function TesterDashboard() {
             <p className="text-3xl font-bold text-gray-900 dark:text-white">
               {stats.pending}
             </p>
+            <div className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+              {stats.total > 0 ? Math.round((stats.pending / stats.total) * 100) : 0}% under review
+            </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg shadow-md p-6 border border-green-200 dark:border-green-800 hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Approved
@@ -189,9 +194,12 @@ export default function TesterDashboard() {
             <p className="text-3xl font-bold text-gray-900 dark:text-white">
               {stats.approved}
             </p>
+            <div className="mt-2 h-1 bg-green-200 dark:bg-green-900/40 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-green-600 to-emerald-600" style={{ width: `${stats.total > 0 ? (stats.approved / stats.total) * 100 : 0}%` }}></div>
+            </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 rounded-lg shadow-md p-6 border border-green-200 dark:border-green-800 hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Total Earned
@@ -201,18 +209,103 @@ export default function TesterDashboard() {
             <p className="text-3xl font-bold text-green-600 dark:text-green-400">
               ${stats.totalEarnings.toFixed(2)}
             </p>
+            <div className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+              ${(stats.totalEarnings / (stats.approved || 1)).toFixed(2)} avg per test
+            </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg shadow-md p-6 border border-blue-200 dark:border-blue-800 hover:shadow-lg transition-all">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
                 Paid Out
               </span>
-              <TrendingUp className="w-5 h-5 text-green-600" />
+              <TrendingUp className="w-5 h-5 text-blue-600" />
             </div>
             <p className="text-3xl font-bold text-gray-900 dark:text-white">
               ${stats.paidEarnings.toFixed(2)}
             </p>
+            <div className="mt-2 h-1 bg-blue-200 dark:bg-blue-900/40 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-blue-600 to-cyan-600" style={{ width: `${stats.totalEarnings > 0 ? (stats.paidEarnings / stats.totalEarnings) * 100 : 0}%` }}></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Achievement & Performance Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          {/* Performance Score */}
+          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-6 rounded-xl border border-purple-200 dark:border-purple-800 hover:shadow-lg transition-all">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-purple-100 dark:bg-purple-900/40 rounded-lg">
+                <TrendingUp className="w-6 h-6 text-purple-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900 dark:text-white">Success Rate</h3>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Your approval ratio</p>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="text-5xl font-bold text-purple-600 dark:text-purple-400">
+                {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}%
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                {stats.approved} approved of {stats.total} total
+              </p>
+            </div>
+          </div>
+
+          {/* Completion Streak */}
+          <div className="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 p-6 rounded-xl border border-orange-200 dark:border-orange-800 hover:shadow-lg transition-all">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-orange-100 dark:bg-orange-900/40 rounded-lg">
+                <Activity className="w-6 h-6 text-orange-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900 dark:text-white">Active Status</h3>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Keep testing!</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600 dark:text-gray-400">Tests Available</span>
+                <span className="text-xl font-bold text-gray-900 dark:text-white">{availableTests.length}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600 dark:text-gray-400">Pending Review</span>
+                <span className="text-xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pending}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Action Card */}
+          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 p-6 rounded-xl border border-indigo-200 dark:border-indigo-800 hover:shadow-lg transition-all">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-indigo-100 dark:bg-indigo-900/40 rounded-lg">
+                <Target className="w-6 h-6 text-indigo-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900 dark:text-white">Next Milestone</h3>
+                <p className="text-xs text-gray-600 dark:text-gray-400">Keep up the great work!</p>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">To 10 tests</span>
+                  <span className="text-sm font-semibold text-indigo-600">{Math.min(stats.total, 10)}/10</span>
+                </div>
+                <div className="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-indigo-600 to-blue-600 transition-all duration-500" 
+                    style={{ width: `${Math.min((stats.total / 10) * 100, 100)}%` }}
+                  ></div>
+                </div>
+              </div>
+              {stats.total >= 10 && (
+                <div className="text-center p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                  <span className="text-sm font-semibold text-green-600 dark:text-green-400">🎉 Milestone Reached!</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -438,7 +531,6 @@ export default function TesterDashboard() {
             )}
           </div>
         )}
-      </div>
     </div>
   )
 }

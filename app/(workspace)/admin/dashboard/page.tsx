@@ -248,8 +248,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -363,36 +362,180 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Secondary Stats */}
+        {/* Platform Health & Metrics */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 p-6 rounded-xl border border-indigo-200 dark:border-indigo-800 hover:shadow-lg transition-all">
             <div className="flex items-center gap-3 mb-4">
-              <UserCog className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <div className="p-2 bg-indigo-100 dark:bg-indigo-900/40 rounded-lg">
+                <UserCog className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              </div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Admin Users</h3>
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
-              {stats?.totalAdmins}
-            </p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                {stats?.totalAdmins}
+              </p>
+              <span className="text-sm text-gray-600 dark:text-gray-400">active admins</span>
+            </div>
+            <div className="mt-3 h-2 bg-indigo-200 dark:bg-indigo-900/40 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-indigo-600 to-blue-600" style={{ width: '100%' }}></div>
+            </div>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 p-6 rounded-xl border border-blue-200 dark:border-blue-800 hover:shadow-lg transition-all">
             <div className="flex items-center gap-3 mb-4">
-              <Activity className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
+                <Activity className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              </div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Total Transactions</h3>
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
-              {stats?.totalTransactions}
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                {stats?.totalTransactions}
+              </p>
+              <span className="text-sm text-green-600 dark:text-green-400 font-medium">↑ Processing</span>
+            </div>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
+              {formatCurrency((stats?.totalRevenue || 0) + (stats?.totalPayouts || 0))} in total volume
             </p>
           </div>
 
-          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800">
+          <div className="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-xl border border-emerald-200 dark:border-emerald-800 hover:shadow-lg transition-all">
             <div className="flex items-center gap-3 mb-4">
-              <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/40 rounded-lg">
+                <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Active Tests</h3>
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
-              {stats?.activeTests}
-            </p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                {stats?.activeTests}
+              </p>
+              <span className="text-sm text-gray-600 dark:text-gray-400">live now</span>
+            </div>
+            <div className="mt-3 flex items-center gap-2">
+              <div className="flex-1 h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-emerald-600 to-green-600 transition-all duration-500" 
+                  style={{ width: `${stats?.totalTests ? (stats.activeTests / stats.totalTests) * 100 : 0}%` }}
+                ></div>
+              </div>
+              <span className="text-xs text-gray-600 dark:text-gray-400">
+                {stats?.totalTests ? Math.round((stats.activeTests / stats.totalTests) * 100) : 0}%
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* User Distribution Chart */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">User Distribution</h3>
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-indigo-600 rounded-full"></div>
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Founders</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">
+                    {stats?.totalFounders} ({stats?.totalUsers ? Math.round((stats.totalFounders / stats.totalUsers) * 100) : 0}%)
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-indigo-600 to-indigo-500 transition-all duration-500" 
+                    style={{ width: `${stats?.totalUsers ? (stats.totalFounders / stats.totalUsers) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+              
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Testers</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">
+                    {stats?.totalTesters} ({stats?.totalUsers ? Math.round((stats.totalTesters / stats.totalUsers) * 100) : 0}%)
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-blue-600 to-blue-500 transition-all duration-500" 
+                    style={{ width: `${stats?.totalUsers ? (stats.totalTesters / stats.totalUsers) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+              
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-purple-600 rounded-full"></div>
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Admins</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">
+                    {stats?.totalAdmins} ({stats?.totalUsers ? Math.round((stats.totalAdmins / stats.totalUsers) * 100) : 0}%)
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-purple-600 to-purple-500 transition-all duration-500" 
+                    style={{ width: `${stats?.totalUsers ? (stats.totalAdmins / stats.totalUsers) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Test Status Overview</h3>
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-600" />
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Completed</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">
+                    {stats?.completedTests}
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-green-600 to-green-500 transition-all duration-500" 
+                    style={{ width: `${stats?.totalTests ? (stats.completedTests / stats.totalTests) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+              
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-blue-600" />
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Active</span>
+                  </div>
+                  <span className="text-sm font-bold text-gray-900 dark:text-white">
+                    {stats?.activeTests}
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-blue-600 to-blue-500 transition-all duration-500" 
+                    style={{ width: `${stats?.totalTests ? (stats.activeTests / stats.totalTests) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-gray-200 dark:border-gray-800">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Platform Health Score</span>
+                  <span className="text-2xl font-bold text-green-600 dark:text-green-400">
+                    {stats?.totalTests ? Math.round(((stats.completedTests + stats.activeTests) / stats.totalTests) * 100) : 0}%
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -472,7 +615,6 @@ export default function AdminDashboard() {
             </span>
           </Link>
         </div>
-      </div>
     </div>
   )
 }

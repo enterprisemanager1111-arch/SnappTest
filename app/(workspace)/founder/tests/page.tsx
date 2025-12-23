@@ -54,8 +54,7 @@ export default function FounderTestsPage() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">My Tests</h1>
@@ -161,7 +160,7 @@ export default function FounderTestsPage() {
                   </div>
                   <div className="flex lg:flex-col gap-2">
                     <Link
-                      href={`/marketplace/${test.id}`}
+                      href={`/founder/tests/${test.id}`}
                       className="flex items-center justify-center gap-2 px-4 py-2 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors font-medium"
                     >
                       <Eye className="w-4 h-4" />
@@ -173,7 +172,6 @@ export default function FounderTestsPage() {
             ))}
           </div>
         )}
-      </div>
     </div>
   )
 }

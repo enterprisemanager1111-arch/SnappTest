@@ -326,8 +326,7 @@ export default function SubscriptionPlansPage() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -948,7 +947,6 @@ export default function SubscriptionPlansPage() {
             </div>
           </div>
         )}
-      </div>
     </div>
   )
 }

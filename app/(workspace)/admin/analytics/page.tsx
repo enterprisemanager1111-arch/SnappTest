@@ -329,8 +329,7 @@ export default function AdminAnalytics() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -551,26 +550,142 @@ export default function AdminAnalytics() {
         </div>
 
         {/* Daily Stats Summary */}
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-8">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-indigo-600" />
             Daily Activity ({timeRange})
           </h2>
-          <div className="overflow-x-auto">
-            <div className="text-sm text-gray-600 dark:text-gray-400">
-              <p className="mb-2">
-                Total Users Created: {analytics?.dailyStats.reduce((sum, d) => sum + d.users, 0) || 0}
-              </p>
-              <p className="mb-2">
-                Total Tests Created: {analytics?.dailyStats.reduce((sum, d) => sum + d.tests, 0) || 0}
-              </p>
-              <p>
-                Total Revenue: {formatCurrency(analytics?.dailyStats.reduce((sum, d) => sum + d.revenue, 0) || 0)}
-              </p>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-200 dark:border-indigo-800">
+                <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Users Created</div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {analytics?.dailyStats.reduce((sum, d) => sum + d.users, 0) || 0}
+                </div>
+              </div>
+              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Tests Created</div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {analytics?.dailyStats.reduce((sum, d) => sum + d.tests, 0) || 0}
+                </div>
+              </div>
+              <div className="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-800">
+                <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">Total Revenue</div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {formatCurrency(analytics?.dailyStats.reduce((sum, d) => sum + d.revenue, 0) || 0)}
+                </div>
+              </div>
+            </div>
+
+            {/* Visual Timeline */}
+            <div className="mt-6">
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Activity Timeline</h3>
+              <div className="space-y-2">
+                {analytics?.dailyStats.slice(-7).map((day, index) => {
+                  const maxRevenue = Math.max(...(analytics?.dailyStats.map(d => d.revenue) || [1]))
+                  const revenuePercent = (day.revenue / maxRevenue) * 100
+                  return (
+                    <div key={day.date} className="flex items-center gap-3">
+                      <div className="w-24 text-xs text-gray-600 dark:text-gray-400">
+                        {new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      </div>
+                      <div className="flex-1 h-8 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden relative">
+                        <div 
+                          className="h-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-500"
+                          style={{ width: `${revenuePercent}%` }}
+                        ></div>
+                        <div className="absolute inset-0 flex items-center px-3 text-xs font-medium">
+                          <span className={revenuePercent > 50 ? 'text-white' : 'text-gray-900 dark:text-white'}>
+                            {day.users} users • {day.tests} tests • {formatCurrency(day.revenue)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+
+        {/* Platform Insights */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Platform Health Card */}
+          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl border border-green-200 dark:border-green-800 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <Activity className="w-5 h-5 text-green-600" />
+              Platform Health Score
+            </h3>
+            <div className="text-center py-6">
+              <div className="text-6xl font-bold text-green-600 dark:text-green-400 mb-2">
+                {Math.round(
+                  ((analytics?.testMetrics.averageCompletionRate || 0) + 
+                   (analytics?.engagementMetrics.testerRetentionRate || 0)) / 2
+                )}%
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400">Overall health score</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4 mt-4">
+              <div className="text-center p-3 bg-white dark:bg-gray-900 rounded-lg">
+                <div className="text-sm text-gray-600 dark:text-gray-400">Completion</div>
+                <div className="text-xl font-bold text-gray-900 dark:text-white">
+                  {analytics?.testMetrics.averageCompletionRate.toFixed(1)}%
+                </div>
+              </div>
+              <div className="text-center p-3 bg-white dark:bg-gray-900 rounded-lg">
+                <div className="text-sm text-gray-600 dark:text-gray-400">Retention</div>
+                <div className="text-xl font-bold text-gray-900 dark:text-white">
+                  {analytics?.engagementMetrics.testerRetentionRate}%
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Revenue Breakdown */}
+          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl border border-indigo-200 dark:border-indigo-800 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-indigo-600" />
+              Revenue Breakdown
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Current Period</span>
+                  <span className="text-xl font-bold text-gray-900 dark:text-white">
+                    {formatCurrency(analytics?.revenueMetrics.total || 0)}
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-indigo-600 to-purple-600" style={{ width: '100%' }}></div>
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Previous Period</span>
+                  <span className="text-lg font-semibold text-gray-700 dark:text-gray-300">
+                    {formatCurrency(analytics?.revenueMetrics.previous || 0)}
+                  </span>
+                </div>
+                <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-gray-500 to-gray-400" 
+                    style={{ 
+                      width: `${analytics?.revenueMetrics.total ? (analytics.revenueMetrics.previous / analytics.revenueMetrics.total) * 100 : 0}%` 
+                    }}
+                  ></div>
+                </div>
+              </div>
+              <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Average per Test</span>
+                  <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400">
+                    {formatCurrency(analytics?.revenueMetrics.averagePerTest || 0)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
     </div>
   )
 }

@@ -77,8 +77,7 @@ export default function FounderDashboard() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="mb-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div>
@@ -158,14 +157,15 @@ export default function FounderDashboard() {
           </div>
         </div>
 
-        {/* Subscription Info */}
-        <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 p-6 rounded-lg border border-indigo-200 dark:border-indigo-800 mb-8">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-4">
+        {/* Insights Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {/* Subscription Info */}
+          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 p-6 rounded-lg border border-indigo-200 dark:border-indigo-800 hover:shadow-lg transition-all">
+            <div className="flex items-start gap-4 mb-4">
               <div className="p-3 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
                 <TrendingUp className="w-6 h-6 text-indigo-600" />
               </div>
-              <div>
+              <div className="flex-1">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Current Plan: {profile.subscription_tier?.toUpperCase() || 'FREE'}
                 </h3>
@@ -176,10 +176,78 @@ export default function FounderDashboard() {
             </div>
             <Link
               href="/founder/subscription"
-              className="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap"
+              className="block w-full text-center px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors"
             >
               Upgrade Plan
             </Link>
+          </div>
+
+          {/* Quick Stats & Progress */}
+          <div className="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-6 rounded-lg border border-emerald-200 dark:border-emerald-800 hover:shadow-lg transition-all">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="p-3 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
+                <BarChart3 className="w-6 h-6 text-emerald-600" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  Testing Progress
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  {stats.active + stats.collecting} tests in progress
+                </p>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Completion Rate</span>
+                  <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                    {tests.length > 0 ? Math.round((stats.completed / tests.length) * 100) : 0}%
+                  </span>
+                </div>
+                <div className="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-emerald-600 to-green-600 transition-all duration-500" 
+                    style={{ width: `${tests.length > 0 ? (stats.completed / tests.length) * 100 : 0}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Test Activity Visualization */}
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-lg border border-gray-200 dark:border-gray-800 mb-8">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Test Status Distribution</h3>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+              <div className="text-3xl font-bold text-green-600 dark:text-green-400">{stats.active}</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Active</div>
+              <div className="mt-2 h-1 bg-green-200 dark:bg-green-900/40 rounded-full overflow-hidden">
+                <div className="h-full bg-green-600" style={{ width: `${tests.length > 0 ? (stats.active / tests.length) * 100 : 0}%` }}></div>
+              </div>
+            </div>
+            <div className="text-center p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+              <div className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">{stats.collecting}</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Collecting</div>
+              <div className="mt-2 h-1 bg-yellow-200 dark:bg-yellow-900/40 rounded-full overflow-hidden">
+                <div className="h-full bg-yellow-600" style={{ width: `${tests.length > 0 ? (stats.collecting / tests.length) * 100 : 0}%` }}></div>
+              </div>
+            </div>
+            <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">{stats.completed}</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Completed</div>
+              <div className="mt-2 h-1 bg-blue-200 dark:bg-blue-900/40 rounded-full overflow-hidden">
+                <div className="h-full bg-blue-600" style={{ width: `${tests.length > 0 ? (stats.completed / tests.length) * 100 : 0}%` }}></div>
+              </div>
+            </div>
+            <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+              <div className="text-3xl font-bold text-gray-600 dark:text-gray-400">{stats.draft}</div>
+              <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">Drafts</div>
+              <div className="mt-2 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div className="h-full bg-gray-600" style={{ width: `${tests.length > 0 ? (stats.draft / tests.length) * 100 : 0}%` }}></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -277,7 +345,6 @@ export default function FounderDashboard() {
             </div>
           )}
         </div>
-      </div>
     </div>
   )
 }

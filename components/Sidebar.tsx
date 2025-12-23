@@ -205,7 +205,7 @@ export function Sidebar() {
         <ul className="space-y-1">
           {navItems.map((item) => {
             const isActive = item.href && (pathname === item.href || pathname?.startsWith(item.href + '/'))
-            const isExpanded = false
+            const isExpanded = expandedItems.includes(item.label)
             const hasSubItems = item.subItems && item.subItems.length > 0
 
             return (

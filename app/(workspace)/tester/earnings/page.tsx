@@ -16,7 +16,8 @@ import {
   Download,
   CreditCard,
   Calendar,
-  BarChart3
+  BarChart3,
+  Activity,
 } from 'lucide-react'
 
 interface ResponseWithTest extends TestResponse {
@@ -143,9 +144,8 @@ export default function TesterEarnings() {
     : 0
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
+    <div className="w-full">
+      {/* Header */}
         <div className="mb-8">
           <Link
             href="/tester/dashboard"
@@ -227,11 +227,68 @@ export default function TesterEarnings() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Earnings History */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 space-y-6">
+            {/* Earnings Trend Chart */}
+            <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+                Earnings Trend
+              </h2>
+              {responses.length === 0 ? (
+                <div className="text-center py-12">
+                  <BarChart3 className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600 dark:text-gray-400">
+                    No earnings data yet. Complete tests to see your earnings trend!
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {responses.slice(0, 10).map((response, index) => {
+                    const maxEarning = Math.max(...responses.slice(0, 10).map(r => r.payout_amount))
+                    const earningPercent = (response.payout_amount / maxEarning) * 100
+                    return (
+                      <div key={response.id} className="flex items-center gap-3">
+                        <div className="w-24 text-xs text-gray-600 dark:text-gray-400 truncate">
+                          {new Date(response.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        </div>
+                        <div className="flex-1 h-8 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden relative">
+                          <div 
+                            className={`h-full transition-all duration-500 ${
+                              response.payout_status === 'paid' 
+                                ? 'bg-gradient-to-r from-green-600 to-emerald-600' 
+                                : 'bg-gradient-to-r from-yellow-600 to-orange-600'
+                            }`}
+                            style={{ width: `${Math.max(earningPercent, 15)}%` }}
+                          ></div>
+                          <div className="absolute inset-0 flex items-center justify-between px-3">
+                            <span className={`text-xs font-medium truncate ${earningPercent > 40 ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
+                              {response.test?.title || 'Test'}
+                            </span>
+                            <span className={`text-sm font-bold ${earningPercent > 40 ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
+                              ${response.payout_amount.toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="w-16 text-xs text-right">
+                          <span className={`px-2 py-1 rounded-full ${
+                            response.payout_status === 'paid'
+                              ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200'
+                              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
+                          }`}>
+                            {response.payout_status}
+                          </span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Detailed Earnings History */}
             <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  Earnings History
+                  All Transactions
                 </h2>
                 <button
                   onClick={() => toast('Export functionality coming soon!', { icon: '📥' })}
@@ -260,8 +317,10 @@ export default function TesterEarnings() {
                         <div className="font-medium text-gray-900 dark:text-white">
                           {response.test?.title || 'Test'}
                         </div>
-                        <div className="text-sm text-gray-500 mt-1">
-                          {new Date(response.created_at).toLocaleDateString()} • {response.test?.test_type}
+                        <div className="text-sm text-gray-500 mt-1 flex items-center gap-3">
+                          <span>{new Date(response.created_at).toLocaleDateString()}</span>
+                          <span>•</span>
+                          <span>{response.test?.test_type}</span>
                         </div>
                       </div>
                       <div className="text-right">
@@ -294,9 +353,10 @@ export default function TesterEarnings() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Performance */}
-            <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">
-                Performance
+            <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg shadow-md p-6 border border-purple-200 dark:border-purple-800">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-purple-600" />
+                Performance Stats
               </h3>
               <div className="space-y-4">
                 <div>
@@ -308,6 +368,9 @@ export default function TesterEarnings() {
                       ${stats.avgPerTest.toFixed(2)}
                     </span>
                   </div>
+                  <div className="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-purple-600 to-pink-600" style={{ width: '100%' }}></div>
+                  </div>
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
@@ -318,13 +381,21 @@ export default function TesterEarnings() {
                       {responses.filter(r => r.status === 'approved').length}
                     </span>
                   </div>
+                  <div className="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-blue-600 to-cyan-600" 
+                      style={{ 
+                        width: `${responses.length > 0 ? (responses.filter(r => r.status === 'approved').length / responses.length) * 100 : 0}%` 
+                      }}
+                    ></div>
+                  </div>
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-sm text-gray-600 dark:text-gray-400">
                       Success Rate
                     </span>
-                    <span className="font-bold text-gray-900 dark:text-white">
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
                       {responses.length > 0
                         ? Math.round(
                             (responses.filter(r => r.status === 'approved').length / responses.length) *
@@ -332,6 +403,46 @@ export default function TesterEarnings() {
                           )
                         : 0}
                       %
+                    </span>
+                  </div>
+                  <div className="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-emerald-600 to-green-600" 
+                      style={{ 
+                        width: `${responses.length > 0 ? (responses.filter(r => r.status === 'approved').length / responses.length) * 100 : 0}%` 
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Monthly Comparison */}
+            <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-indigo-600" />
+                Monthly Comparison
+              </h3>
+              <div className="space-y-4">
+                <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg">
+                  <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">This Month</div>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    ${stats.thisMonth.toFixed(2)}
+                  </div>
+                </div>
+                <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">Last Month</div>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                    ${stats.lastMonth.toFixed(2)}
+                  </div>
+                </div>
+                <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">Change</span>
+                    <span className={`text-lg font-bold flex items-center gap-1 ${
+                      monthChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                    }`}>
+                      {monthChange >= 0 ? '↑' : '↓'} {Math.abs(monthChange).toFixed(1)}%
                     </span>
                   </div>
                 </div>
@@ -361,7 +472,8 @@ export default function TesterEarnings() {
 
             {/* Recent Activity */}
             <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <Activity className="w-5 h-5 text-blue-600" />
                 Recent Activity
               </h3>
               <div className="space-y-3">
@@ -397,7 +509,6 @@ export default function TesterEarnings() {
             </div>
           </div>
         </div>
-      </div>
     </div>
   )
 }

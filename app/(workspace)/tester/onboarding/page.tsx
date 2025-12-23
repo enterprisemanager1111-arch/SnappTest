@@ -148,9 +148,8 @@ export default function TesterOnboarding() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-gray-950 dark:via-gray-900 dark:to-indigo-950">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Progress Bar */}
+    <div className="w-full">
+      {/* Progress Bar */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -451,7 +450,6 @@ export default function TesterOnboarding() {
             )}
           </div>
         </form>
-      </div>
     </div>
   )
 }

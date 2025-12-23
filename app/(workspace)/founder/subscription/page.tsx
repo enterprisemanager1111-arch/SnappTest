@@ -251,8 +251,7 @@ export default function FounderSubscriptionPage() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Subscription</h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">
@@ -339,7 +338,7 @@ export default function FounderSubscriptionPage() {
                     : isCurrentPlan
                     ? 'border-green-500 dark:border-green-400'
                     : 'border-gray-200 dark:border-gray-800'
-                } p-6 hover:shadow-lg transition-all duration-200`}
+                } p-6 hover:shadow-lg transition-all duration-200 flex flex-col`}
               >
                 {plan.is_featured && (
                   <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
@@ -377,7 +376,7 @@ export default function FounderSubscriptionPage() {
                   <span className="text-gray-600 dark:text-gray-400">/{plan.billing_interval}</span>
                 </div>
 
-                <ul className="space-y-3 mb-6">
+                <ul className="space-y-3 mb-6 flex-grow">
                   {plan.features.map((feature, index) => (
                     <li key={index} className="flex items-start gap-2">
                       <Check className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
@@ -389,7 +388,7 @@ export default function FounderSubscriptionPage() {
                 <button
                   onClick={() => handleSubscribe(plan)}
                   disabled={buttonState.disabled || loading === plan.slug}
-                  className={`w-full px-6 py-3 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 ${
+                  className={`w-full px-6 py-3 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 mt-auto ${
                     buttonState.variant === 'current'
                       ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
                       : buttonState.variant === 'upgrade'
@@ -471,7 +470,6 @@ export default function FounderSubscriptionPage() {
             </div>
           </div>
         </div>
-      </div>
     </div>
   )
 }

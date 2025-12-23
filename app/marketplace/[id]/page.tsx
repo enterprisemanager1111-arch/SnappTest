@@ -329,35 +329,69 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
 
           {/* Test Info Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-gray-200 dark:border-gray-800">
-            <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-gray-400" />
+            <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
+                <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              </div>
               <div>
-                <div className="text-xs text-gray-500">Type</div>
-                <div className="font-medium text-gray-900 dark:text-white capitalize">
+                <div className="text-xs text-gray-500 dark:text-gray-400">Type</div>
+                <div className="font-semibold text-gray-900 dark:text-white capitalize">
                   {test.test_type.replace('_', ' ')}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-gray-400" />
+            <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              </div>
               <div>
-                <div className="text-xs text-gray-500">Posted</div>
-                <div className="font-medium text-gray-900 dark:text-white">
+                <div className="text-xs text-gray-500 dark:text-gray-400">Posted</div>
+                <div className="font-semibold text-gray-900 dark:text-white">
                   {new Date(test.created_at).toLocaleDateString()}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-gray-400" />
-              <div>
-                <div className="text-xs text-gray-500">Responses</div>
-                <div className="font-medium text-gray-900 dark:text-white">
+            <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
+                <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <div className="flex-1">
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Responses</div>
+                <div className="font-semibold text-gray-900 dark:text-white">
                   {test.num_testers_responded} / {test.num_testers_needed}
+                </div>
+                <div className="mt-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-emerald-600 to-green-600 transition-all duration-500"
+                    style={{ width: `${test.num_testers_needed > 0 ? (test.num_testers_responded / test.num_testers_needed) * 100 : 0}%` }}
+                  ></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Progress & Info Section */}
+        {profile?.role === 'tester' && (test.status === 'active' || test.status === 'collecting') && !hasSubmitted && (
+          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg p-6 mb-6 border border-indigo-200 dark:border-indigo-800">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+                  Ready to Start Testing?
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Complete this test and earn ${test.price_per_tester} • Estimated time: {getEstimatedTime()}
+                </p>
+              </div>
+              <a
+                href="#test-form"
+                className="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap shadow-md hover:shadow-lg"
+              >
+                Start Now →
+              </a>
+            </div>
+          </div>
+        )}
 
         {/* Requirements */}
         {test.requirements && (
@@ -406,19 +440,39 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
 
         {/* Test Response Form for Testers */}
         {profile?.role === 'tester' && (test.status === 'active' || test.status === 'collecting') && !hasSubmitted && (
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-8 mb-6 border border-gray-200 dark:border-gray-800">
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-              Complete Test
-            </h2>
+          <div id="test-form" className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-8 mb-6 border border-gray-200 dark:border-gray-800">
+            <div className="mb-6">
+              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
+                Complete Test
+              </h2>
+              <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  <span>Est. {getEstimatedTime()}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <DollarSign className="w-4 h-4" />
+                  <span>Earn ${test.price_per_tester}</span>
+                </div>
+              </div>
+            </div>
             
             <form onSubmit={handleSubmitTest} className="space-y-6">
               {/* Questions */}
               {test.questions && test.questions.length > 0 ? (
                 <>
+                  <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <p className="text-sm text-gray-700 dark:text-gray-300">
+                      Please answer all {test.questions.length} questions below. Fields marked with * are required.
+                    </p>
+                  </div>
                   {test.questions.map((question, index) => (
-                    <div key={question.id} className="p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div key={question.id} className="p-6 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
                       <label className="block text-sm font-medium text-gray-900 dark:text-white mb-3">
-                        {index + 1}. {question.question_text}
+                        <span className="inline-flex items-center justify-center w-6 h-6 bg-indigo-600 text-white rounded-full text-xs font-bold mr-2">
+                          {index + 1}
+                        </span>
+                        {question.question_text}
                         {question.is_required && (
                           <span className="text-red-500 ml-1">*</span>
                         )}
@@ -431,29 +485,34 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
                           rows={4}
                           placeholder="Your answer..."
                           required={question.is_required}
-                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-900 dark:text-white"
+                          className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-900 dark:text-white transition-all"
                         />
                       )}
 
                       {question.question_type === 'rating' && (
-                        <div className="flex gap-2">
-                          {[1, 2, 3, 4, 5].map((rating) => (
-                            <button
-                              key={rating}
-                              type="button"
-                              onClick={() => updateAnswer(question.id, 'answer_rating', rating)}
-                              className={`p-3 rounded-lg transition-all ${
-                                answers[question.id]?.answer_rating === rating
-                                  ? 'bg-indigo-600 text-white scale-110'
-                                  : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                              }`}
-                            >
-                              <Star className="w-6 h-6" fill={answers[question.id]?.answer_rating === rating ? 'currentColor' : 'none'} />
-                            </button>
-                          ))}
-                          <span className="ml-4 flex items-center text-2xl font-bold text-indigo-600 dark:text-indigo-400">
-                            {answers[question.id]?.answer_rating || '?'}/5
-                          </span>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                          <div className="flex gap-2">
+                            {[1, 2, 3, 4, 5].map((rating) => (
+                              <button
+                                key={rating}
+                                type="button"
+                                onClick={() => updateAnswer(question.id, 'answer_rating', rating)}
+                                className={`p-3 rounded-lg transition-all ${
+                                  answers[question.id]?.answer_rating === rating
+                                    ? 'bg-indigo-600 text-white scale-110 shadow-lg'
+                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 hover:scale-105'
+                                }`}
+                              >
+                                <Star className="w-6 h-6" fill={answers[question.id]?.answer_rating === rating ? 'currentColor' : 'none'} />
+                              </button>
+                            ))}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+                              {answers[question.id]?.answer_rating || '?'}
+                            </span>
+                            <span className="text-gray-600 dark:text-gray-400">/5</span>
+                          </div>
                         </div>
                       )}
 
@@ -464,7 +523,7 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
                             onClick={() => updateAnswer(question.id, 'answer_choice', 'Yes')}
                             className={`flex-1 px-6 py-3 rounded-lg font-medium transition-all ${
                               answers[question.id]?.answer_choice === 'Yes'
-                                ? 'bg-green-600 text-white'
+                                ? 'bg-green-600 text-white shadow-lg scale-105'
                                 : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
                             }`}
                           >
@@ -475,7 +534,7 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
                             onClick={() => updateAnswer(question.id, 'answer_choice', 'No')}
                             className={`flex-1 px-6 py-3 rounded-lg font-medium transition-all ${
                               answers[question.id]?.answer_choice === 'No'
-                                ? 'bg-red-600 text-white'
+                                ? 'bg-red-600 text-white shadow-lg scale-105'
                                 : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
                             }`}
                           >
@@ -503,14 +562,21 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={submitting || !validateAnswers()}
-                className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-indigo-600 text-white text-lg font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                <Upload className="w-5 h-5" />
-                {submitting ? 'Submitting...' : `Submit & Earn $${test.price_per_tester}`}
-              </button>
+              <div className="pt-6 border-t border-gray-200 dark:border-gray-800">
+                <button
+                  type="submit"
+                  disabled={submitting || !validateAnswers()}
+                  className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-lg font-semibold rounded-lg hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl"
+                >
+                  <Upload className="w-5 h-5" />
+                  {submitting ? 'Submitting...' : `Submit & Earn $${test.price_per_tester}`}
+                </button>
+                {!validateAnswers() && (
+                  <p className="mt-2 text-sm text-red-600 dark:text-red-400 text-center">
+                    Please answer all required questions before submitting
+                  </p>
+                )}
+              </div>
             </form>
           </div>
         )}
@@ -530,14 +596,24 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
         {/* Responses for Founder */}
         {profile?.role === 'founder' && user?.id === test.founder_id && (
           <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-8 border border-gray-200 dark:border-gray-800">
-            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-              Test Responses ({test.responses?.length || 0})
-            </h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
+                Test Responses
+              </h2>
+              <span className="px-3 py-1 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-sm font-semibold rounded-full">
+                {test.responses?.length || 0} Responses
+              </span>
+            </div>
             {!test.responses || test.responses.length === 0 ? (
-              <div className="text-center py-12">
-                <Clock className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600 dark:text-gray-400">
-                  No responses yet. Responses will appear here as testers complete your test.
+              <div className="text-center py-16 px-4">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-full mb-4">
+                  <Clock className="w-10 h-10 text-gray-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  No Responses Yet
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+                  Responses will appear here as testers complete your test. Share your test link to get more responses!
                 </p>
               </div>
             ) : (

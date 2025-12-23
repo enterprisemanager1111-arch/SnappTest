@@ -64,8 +64,7 @@ export default function TesterTestsPage() {
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
+      <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">My Tests</h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">
             View all your submitted tests and their status
@@ -164,7 +163,7 @@ export default function TesterTestsPage() {
                       className="flex items-center justify-center gap-2 px-4 py-2 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors font-medium"
                     >
                       <Eye className="w-4 h-4" />
-                      <span>View</span>
+                      <span>View Test</span>
                     </Link>
                   </div>
                 </div>
@@ -172,7 +171,6 @@ export default function TesterTestsPage() {
             ))}
           </div>
         )}
-      </div>
     </div>
   )
 }

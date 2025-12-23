@@ -259,8 +259,7 @@ export default function AdminTestDetail({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="w-full">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
+      {/* Header */}
         <div className="mb-6">
           <Link
             href="/admin/tests"
@@ -711,13 +710,16 @@ export default function AdminTestDetail({ params }: { params: Promise<{ id: stri
                 Admin Actions
               </h3>
               <div className="space-y-3">
-                <Link
-                  href={`/marketplace/${test.id}`}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-                >
-                  <Eye className="w-4 h-4" />
-                  View Public Page
-                </Link>
+                {(test.status === 'active' || test.status === 'collecting') && (
+                  <Link
+                    href={`/marketplace/${test.id}`}
+                    target="_blank"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <Eye className="w-4 h-4" />
+                    View in Marketplace
+                  </Link>
+                )}
                 <button
                   onClick={() => toast('Export functionality coming soon!')}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
@@ -760,7 +762,6 @@ export default function AdminTestDetail({ params }: { params: Promise<{ id: stri
             </div>
           </div>
         </div>
-      </div>
     </div>
   )
 }

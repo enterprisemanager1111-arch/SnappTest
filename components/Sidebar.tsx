@@ -51,8 +51,10 @@ export function Sidebar() {
     try {
       await signOut()
       router.push('/')
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error signing out:', error)
+      // Even if there's an error, redirect to home page
+      router.push('/')
     }
   }
 

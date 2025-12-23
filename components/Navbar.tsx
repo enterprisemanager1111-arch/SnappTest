@@ -156,7 +156,16 @@ export function Navbar() {
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => signOut()}
+                  onClick={async () => {
+                    try {
+                      await signOut()
+                      window.location.href = '/'
+                    } catch (error) {
+                      console.error('Error signing out:', error)
+                      // Even if there's an error, redirect to home page
+                      window.location.href = '/'
+                    }
+                  }}
                   className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-lg shadow-md hover:shadow-lg transition-all"
                 >
                   <LogOut className="w-4 h-4" />

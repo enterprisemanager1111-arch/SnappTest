@@ -4,8 +4,11 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
 import { TestSubmission, Project } from '@/lib/types/database.types'
+import { SubmissionCard } from '@/components/SubmissionCard'
+import { EmptyState } from '@/components/EmptyState'
+import { LoadingSpinner } from '@/components/LoadingSkeleton'
 import Link from 'next/link'
-import { Eye, DollarSign, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 
 interface SubmissionWithProject extends TestSubmission {
   project?: Project
@@ -56,8 +59,8 @@ export default function TesterTestsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      <div className="w-full">
+        <LoadingSpinner />
       </div>
     )
   }
@@ -88,86 +91,25 @@ export default function TesterTestsPage() {
 
         {/* Submissions List */}
         {filteredSubmissions.length === 0 ? (
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md border border-gray-200 dark:border-gray-800 p-12 text-center">
-            <AlertCircle className="w-20 h-20 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-              {filterStatus !== 'all' ? 'No tests found with this filter' : 'No submissions yet'}
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              {filterStatus !== 'all' 
+          <EmptyState
+            icon={AlertCircle}
+            title={filterStatus !== 'all' ? 'No tests found with this filter' : 'No submissions yet'}
+            description={
+              filterStatus !== 'all' 
                 ? 'Try changing the filter to see more tests'
                 : 'Start testing projects to build your portfolio and earn money'
-              }
-            </p>
-            {filterStatus === 'all' && (
-              <Link
-                href="/tester/dashboard"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-semibold"
-              >
-                View Available Tests
-              </Link>
-            )}
-          </div>
+            }
+            actionLabel={filterStatus === 'all' ? 'View Available Tests' : undefined}
+            actionHref={filterStatus === 'all' ? '/marketplace' : undefined}
+          />
         ) : (
-          <div className="grid gap-4">
-            {filteredSubmissions.map((submission) => (
-              <div
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredSubmissions.map((submission, index) => (
+              <SubmissionCard
                 key={submission.id}
-                className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800"
-              >
-                <div className="flex flex-col lg:flex-row justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                        {submission.project?.title || 'Project'}
-                      </h3>
-                      <span
-                        className={`px-3 py-1 text-xs font-semibold rounded-full ${
-                          submission.status === 'approved'
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                            : submission.status === 'rejected'
-                            ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                            : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                        }`}
-                      >
-                        {submission.status}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                      Submitted {new Date(submission.created_at).toLocaleDateString()}
-                    </p>
-                    <p className="text-gray-700 dark:text-gray-300 mb-3 line-clamp-2">
-                      {submission.test_results}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-4 text-sm">
-                      <div className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4 text-green-600" />
-                        <span className="font-semibold text-green-600 dark:text-green-400">
-                          ${submission.payout_amount}
-                        </span>
-                      </div>
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          submission.payout_status === 'paid'
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                            : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                        }`}
-                      >
-                        {submission.payout_status}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex lg:flex-col gap-2">
-                    <Link
-                      href={`/marketplace/${submission.test_id}`}
-                      className="flex items-center justify-center gap-2 px-4 py-2 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors font-medium"
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>View Test</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+                submission={submission}
+                index={index}
+              />
             ))}
           </div>
         )}

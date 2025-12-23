@@ -4,13 +4,14 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
 import { Project } from '@/lib/types/database.types'
-import { useRouter } from 'next/navigation'
+import { TestCard } from '@/components/TestCard'
+import { EmptyState } from '@/components/EmptyState'
+import { LoadingSpinner } from '@/components/LoadingSkeleton'
 import Link from 'next/link'
-import { TestTube, PlusCircle, Eye, DollarSign, Clock, BarChart3 } from 'lucide-react'
+import { TestTube, PlusCircle } from 'lucide-react'
 
 export default function FounderTestsPage() {
   const { user, profile } = useAuth()
-  const router = useRouter()
   const [tests, setTests] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
   const [filterStatus, setFilterStatus] = useState<string>('all')
@@ -46,8 +47,8 @@ export default function FounderTestsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      <div className="w-full">
+        <LoadingSpinner />
       </div>
     )
   }
@@ -88,87 +89,27 @@ export default function FounderTestsPage() {
 
         {/* Tests List */}
         {filteredTests.length === 0 ? (
-          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md border border-gray-200 dark:border-gray-800 p-12 text-center">
-            <TestTube className="w-20 h-20 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-              {filterStatus !== 'all' ? 'No tests found with this filter' : 'No tests yet'}
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              {filterStatus !== 'all' 
+          <EmptyState
+            icon={TestTube}
+            title={filterStatus !== 'all' ? 'No tests found with this filter' : 'No tests yet'}
+            description={
+              filterStatus !== 'all' 
                 ? 'Try changing the filter to see more tests'
                 : 'Create your first test to get started'
-              }
-            </p>
-            {filterStatus === 'all' && (
-              <Link
-                href="/founder/tests/create"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors"
-              >
-                <PlusCircle className="w-5 h-5" />
-                Create Your First Test
-              </Link>
-            )}
-          </div>
+            }
+            actionLabel={filterStatus === 'all' ? 'Create Your First Test' : undefined}
+            actionHref={filterStatus === 'all' ? '/founder/tests/create' : undefined}
+          />
         ) : (
-          <div className="grid gap-4">
-            {filteredTests.map((test) => (
-              <div
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredTests.map((test, index) => (
+              <TestCard
                 key={test.id}
-                className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800 hover:shadow-lg transition-shadow"
-              >
-                <div className="flex flex-col lg:flex-row justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                        {test.title}
-                      </h3>
-                      <span
-                        className={`px-3 py-1 text-xs font-semibold rounded-full ${
-                          test.status === 'active' || test.status === 'collecting'
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                            : test.status === 'completed'
-                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                            : test.status === 'draft'
-                            ? 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
-                            : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                        }`}
-                      >
-                        {test.status}
-                      </span>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
-                      {test.description}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4 text-green-600" />
-                        <span className="font-semibold text-green-600 dark:text-green-400">
-                          ${test.total_price}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <BarChart3 className="w-4 h-4" />
-                        <span>Type: {test.test_type}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
-                        <span>
-                          Created: {new Date(test.created_at).toLocaleDateString()}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex lg:flex-col gap-2">
-                    <Link
-                      href={`/founder/tests/${test.id}`}
-                      className="flex items-center justify-center gap-2 px-4 py-2 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors font-medium"
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>View</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+                test={test}
+                viewUrl={`/founder/tests/${test.id}`}
+                index={index}
+                showFounder={true}
+              />
             ))}
           </div>
         )}

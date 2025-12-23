@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase/client'
 import { TestSubmission, Project } from '@/lib/types/database.types'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, Filter, CheckCircle, XCircle, AlertCircle, Activity, Target } from 'lucide-react'
+import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, Filter, CheckCircle, XCircle, AlertCircle, Activity, Target, Award, Zap, ArrowUpRight, Calendar, Star, TrendingDown } from 'lucide-react'
 
 interface SubmissionWithProject extends TestSubmission {
   project?: Project
@@ -142,195 +142,331 @@ export default function TesterDashboard() {
 
   return (
     <div className="w-full">
-      {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
-            Tester Workspace
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400">
-            Complete tests and earn money for your feedback
-          </p>
+      {/* Hero Header with Gradient Background */}
+        <div className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-green-600 to-teal-600 p-8">
+          <div className="absolute inset-0 bg-black/10"></div>
+          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-30"></div>
+          <div className="relative">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 bg-white/20 backdrop-blur-sm rounded-lg">
+                <Award className="w-6 h-6 text-white" />
+              </div>
+              <h1 className="text-4xl font-bold text-white">
+                Tester Workspace
+              </h1>
+            </div>
+            <p className="text-lg text-white/90 mb-4">
+              Complete tests and earn money for your valuable feedback
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl">
+                <Star className="w-5 h-5 text-yellow-300" />
+                <span className="text-white font-semibold">
+                  {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}% Success Rate
+                </span>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl">
+                <DollarSign className="w-5 h-5 text-green-300" />
+                <span className="text-white font-semibold">
+                  ${stats.totalEarnings.toFixed(2)} Earned
+                </span>
+              </div>
+              <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl">
+                <Activity className="w-5 h-5 text-blue-300" />
+                <span className="text-white font-semibold">
+                  {availableTests.length} Available Tests
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Stats Dashboard */}
+        {/* Enhanced Stats Dashboard */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg shadow-md p-6 border border-indigo-200 dark:border-indigo-800 hover:shadow-lg transition-all">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                Total Tests
-              </span>
-              <TestTube className="w-5 h-5 text-indigo-600" />
+          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-indigo-200 dark:border-indigo-800 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg group-hover:shadow-indigo-500/50 transition-all">
+                <TestTube className="w-6 h-6 text-white" />
+              </div>
+              <ArrowUpRight className="w-5 h-5 text-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+              Total Tests
+            </p>
+            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
               {stats.total}
             </p>
-            <div className="mt-2 h-1 bg-indigo-200 dark:bg-indigo-900/40 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-indigo-600 to-purple-600" style={{ width: '100%' }}></div>
+            <div className="h-2 bg-indigo-200 dark:bg-indigo-900/40 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-1000" style={{ width: '100%' }}></div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-lg shadow-md p-6 border border-yellow-200 dark:border-yellow-800 hover:shadow-lg transition-all">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                Pending
-              </span>
-              <Clock className="w-5 h-5 text-yellow-600" />
+          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-yellow-200 dark:border-yellow-800 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl shadow-lg group-hover:shadow-yellow-500/50 transition-all">
+                <Clock className="w-6 h-6 text-white" />
+              </div>
+              <Activity className="w-5 h-5 text-yellow-500 animate-pulse" />
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+              Pending
+            </p>
+            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-1">
               {stats.pending}
             </p>
-            <div className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+            <div className="text-xs font-semibold text-yellow-600 dark:text-yellow-400">
               {stats.total > 0 ? Math.round((stats.pending / stats.total) * 100) : 0}% under review
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg shadow-md p-6 border border-green-200 dark:border-green-800 hover:shadow-lg transition-all">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                Approved
-              </span>
-              <CheckCircle className="w-5 h-5 text-green-600" />
+          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-green-200 dark:border-green-800 hover:border-green-500 dark:hover:border-green-500 transition-all hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl shadow-lg group-hover:shadow-green-500/50 transition-all">
+                <CheckCircle className="w-6 h-6 text-white" />
+              </div>
+              <TrendingUp className="w-5 h-5 text-green-500" />
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+              Approved
+            </p>
+            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
               {stats.approved}
             </p>
-            <div className="mt-2 h-1 bg-green-200 dark:bg-green-900/40 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-green-600 to-emerald-600" style={{ width: `${stats.total > 0 ? (stats.approved / stats.total) * 100 : 0}%` }}></div>
+            <div className="h-2 bg-green-200 dark:bg-green-900/40 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-green-600 to-emerald-600 transition-all duration-1000" 
+                style={{ width: `${stats.total > 0 ? (stats.approved / stats.total) * 100 : 0}%` }}
+              ></div>
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 rounded-lg shadow-md p-6 border border-green-200 dark:border-green-800 hover:shadow-lg transition-all">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                Total Earned
-              </span>
-              <DollarSign className="w-5 h-5 text-green-600" />
+          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-green-200 dark:border-green-800 hover:border-green-500 dark:hover:border-green-500 transition-all hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-green-600 to-teal-600 rounded-xl shadow-lg group-hover:shadow-green-500/50 transition-all">
+                <DollarSign className="w-6 h-6 text-white" />
+              </div>
+              <TrendingUp className="w-5 h-5 text-green-500" />
             </div>
-            <p className="text-3xl font-bold text-green-600 dark:text-green-400">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+              Total Earned
+            </p>
+            <p className="text-4xl font-bold text-green-600 dark:text-green-400 mb-1">
               ${stats.totalEarnings.toFixed(2)}
             </p>
-            <div className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+            <div className="text-xs font-semibold text-gray-600 dark:text-gray-400">
               ${(stats.totalEarnings / (stats.approved || 1)).toFixed(2)} avg per test
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg shadow-md p-6 border border-blue-200 dark:border-blue-800 hover:shadow-lg transition-all">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                Paid Out
-              </span>
-              <TrendingUp className="w-5 h-5 text-blue-600" />
+          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-500 dark:hover:border-blue-500 transition-all hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-3">
+              <div className="p-3 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl shadow-lg group-hover:shadow-blue-500/50 transition-all">
+                <TrendingUp className="w-6 h-6 text-white" />
+              </div>
+              <CheckCircle className="w-5 h-5 text-blue-500" />
             </div>
-            <p className="text-3xl font-bold text-gray-900 dark:text-white">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+              Paid Out
+            </p>
+            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
               ${stats.paidEarnings.toFixed(2)}
             </p>
-            <div className="mt-2 h-1 bg-blue-200 dark:bg-blue-900/40 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-blue-600 to-cyan-600" style={{ width: `${stats.totalEarnings > 0 ? (stats.paidEarnings / stats.totalEarnings) * 100 : 0}%` }}></div>
+            <div className="h-2 bg-blue-200 dark:bg-blue-900/40 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-1000" 
+                style={{ width: `${stats.totalEarnings > 0 ? (stats.paidEarnings / stats.totalEarnings) * 100 : 0}%` }}
+              ></div>
             </div>
           </div>
         </div>
 
-        {/* Achievement & Performance Section */}
+        {/* Enhanced Achievement & Performance Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Performance Score */}
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-6 rounded-xl border border-purple-200 dark:border-purple-800 hover:shadow-lg transition-all">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-purple-100 dark:bg-purple-900/40 rounded-lg">
-                <TrendingUp className="w-6 h-6 text-purple-600" />
+          {/* Performance Score with Circular Progress */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 p-1 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1">
+            <div className="bg-white dark:bg-gray-900 p-6 rounded-[14px] h-full">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-3 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl shadow-lg">
+                  <Star className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Success Rate</h3>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">Your approval ratio</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white">Success Rate</h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400">Your approval ratio</p>
+              <div className="text-center mb-4">
+                <div className="relative inline-flex items-center justify-center">
+                  <svg className="w-32 h-32 transform -rotate-90">
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="56"
+                      stroke="currentColor"
+                      strokeWidth="8"
+                      fill="none"
+                      className="text-gray-200 dark:text-gray-800"
+                    />
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="56"
+                      stroke="url(#gradient1)"
+                      strokeWidth="8"
+                      fill="none"
+                      strokeDasharray={`${2 * Math.PI * 56}`}
+                      strokeDashoffset={`${2 * Math.PI * 56 * (1 - (stats.total > 0 ? (stats.approved / stats.total) : 0))}`}
+                      className="transition-all duration-1000"
+                      strokeLinecap="round"
+                    />
+                    <defs>
+                      <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#a855f7" />
+                        <stop offset="100%" stopColor="#ec4899" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="absolute">
+                    <div className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                      {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}%
+                    </div>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                  {stats.approved} approved of {stats.total} total
+                </p>
               </div>
-            </div>
-            <div className="text-center">
-              <div className="text-5xl font-bold text-purple-600 dark:text-purple-400">
-                {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}%
-              </div>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                {stats.approved} approved of {stats.total} total
-              </p>
             </div>
           </div>
 
-          {/* Completion Streak */}
-          <div className="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 p-6 rounded-xl border border-orange-200 dark:border-orange-800 hover:shadow-lg transition-all">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-orange-100 dark:bg-orange-900/40 rounded-lg">
-                <Activity className="w-6 h-6 text-orange-600" />
+          {/* Activity Status with Enhanced Design */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 p-1 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1">
+            <div className="bg-white dark:bg-gray-900 p-6 rounded-[14px] h-full">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl shadow-lg">
+                  <Activity className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Active Status</h3>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">Keep testing!</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white">Active Status</h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400">Keep testing!</p>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600 dark:text-gray-400">Tests Available</span>
-                <span className="text-xl font-bold text-gray-900 dark:text-white">{availableTests.length}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600 dark:text-gray-400">Pending Review</span>
-                <span className="text-xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pending}</span>
+              <div className="space-y-4">
+                <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Tests Available</span>
+                    <div className="flex items-center gap-1">
+                      <TestTube className="w-4 h-4 text-blue-600" />
+                      <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{availableTests.length}</span>
+                    </div>
+                  </div>
+                  <div className="h-2 bg-blue-200 dark:bg-blue-900/40 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 animate-pulse" style={{ width: '75%' }}></div>
+                  </div>
+                </div>
+                <div className="p-4 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-xl border border-yellow-200 dark:border-yellow-800">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Pending Review</span>
+                    <div className="flex items-center gap-1">
+                      <Clock className="w-4 h-4 text-yellow-600" />
+                      <span className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pending}</span>
+                    </div>
+                  </div>
+                  <div className="h-2 bg-yellow-200 dark:bg-yellow-900/40 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-yellow-600 to-orange-600 animate-pulse" style={{ width: `${stats.total > 0 ? (stats.pending / stats.total) * 100 : 0}%` }}></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Quick Action Card */}
-          <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 p-6 rounded-xl border border-indigo-200 dark:border-indigo-800 hover:shadow-lg transition-all">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-indigo-100 dark:bg-indigo-900/40 rounded-lg">
-                <Target className="w-6 h-6 text-indigo-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 dark:text-white">Next Milestone</h3>
-                <p className="text-xs text-gray-600 dark:text-gray-400">Keep up the great work!</p>
-              </div>
-            </div>
-            <div className="space-y-3">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">To 10 tests</span>
-                  <span className="text-sm font-semibold text-indigo-600">{Math.min(stats.total, 10)}/10</span>
+          {/* Milestone Tracker with Modern Design */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 p-1 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1">
+            <div className="bg-white dark:bg-gray-900 p-6 rounded-[14px] h-full">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="p-3 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl shadow-lg">
+                  <Target className="w-6 h-6 text-white" />
                 </div>
-                <div className="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-indigo-600 to-blue-600 transition-all duration-500" 
-                    style={{ width: `${Math.min((stats.total / 10) * 100, 100)}%` }}
-                  ></div>
+                <div>
+                  <h3 className="font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">Next Milestone</h3>
+                  <p className="text-xs text-gray-600 dark:text-gray-400">Keep up the great work!</p>
                 </div>
               </div>
-              {stats.total >= 10 && (
-                <div className="text-center p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                  <span className="text-sm font-semibold text-green-600 dark:text-green-400">🎉 Milestone Reached!</span>
+              <div className="space-y-4">
+                <div className="p-4 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-xl border border-indigo-200 dark:border-indigo-800">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">To 10 tests</span>
+                    <span className="text-lg font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                      {Math.min(stats.total, 10)}/10
+                    </span>
+                  </div>
+                  <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden shadow-inner">
+                    <div 
+                      className="h-full bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 transition-all duration-1000 shadow-lg" 
+                      style={{ width: `${Math.min((stats.total / 10) * 100, 100)}%` }}
+                    ></div>
+                  </div>
                 </div>
-              )}
+                {stats.total >= 10 ? (
+                  <div className="text-center p-4 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl shadow-lg">
+                    <div className="flex items-center justify-center gap-2">
+                      <Award className="w-5 h-5 text-white" />
+                      <span className="text-sm font-bold text-white">🎉 Milestone Reached!</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                      {10 - stats.total} more to go!
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="mb-6 border-b border-gray-200 dark:border-gray-800">
-          <nav className="flex space-x-8">
+        {/* Modern Tabs */}
+        <div className="mb-8 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-2 shadow-lg">
+          <nav className="flex space-x-2">
             <button
               onClick={() => setActiveTab('available')}
-              className={`pb-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+              className={`flex-1 pb-4 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
                 activeTab === 'available'
-                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105'
+                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
               }`}
             >
-              Available Tests ({availableTests.length})
+              <div className="flex items-center justify-center gap-2">
+                <TestTube className="w-5 h-5" />
+                <span>Available Tests</span>
+                <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                  activeTab === 'available'
+                    ? 'bg-white/20'
+                    : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400'
+                }`}>
+                  {availableTests.length}
+                </span>
+              </div>
             </button>
             <button
               onClick={() => setActiveTab('my-submissions')}
-              className={`pb-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+              className={`flex-1 pb-4 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
                 activeTab === 'my-submissions'
-                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105'
+                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
               }`}
             >
-              My Submissions ({submissions.length})
+              <div className="flex items-center justify-center gap-2">
+                <CheckCircle className="w-5 h-5" />
+                <span>My Submissions</span>
+                <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                  activeTab === 'my-submissions'
+                    ? 'bg-white/20'
+                    : 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
+                }`}>
+                  {submissions.length}
+                </span>
+              </div>
             </button>
           </nav>
         </div>

@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase/client'
 import { TestSubmission, Project } from '@/lib/types/database.types'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, Filter, CheckCircle, XCircle, AlertCircle, Activity, Target, Award, Zap, ArrowUpRight, Calendar, Star, TrendingDown } from 'lucide-react'
+import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, CheckCircle, XCircle, AlertCircle, Activity, Target, ChevronRight } from 'lucide-react'
 
 interface SubmissionWithProject extends TestSubmission {
   project?: Project
@@ -135,539 +135,536 @@ export default function TesterDashboard() {
   if (authLoading || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+        <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-gray-300 border-t-gray-900 dark:border-gray-700 dark:border-t-gray-100"></div>
       </div>
     )
   }
 
   return (
     <div className="w-full">
-      {/* Hero Header with Gradient Background */}
-        <div className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-green-600 to-teal-600 p-8">
-          <div className="absolute inset-0 bg-black/10"></div>
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjA1IiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-30"></div>
-          <div className="relative">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-white/20 backdrop-blur-sm rounded-lg">
-                <Award className="w-6 h-6 text-white" />
-              </div>
-              <h1 className="text-4xl font-bold text-white">
-                Tester Workspace
-              </h1>
-            </div>
-            <p className="text-lg text-white/90 mb-4">
+      {/* Clean Header */}
+      <div className="mb-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
+              Tester Workspace
+            </h1>
+            <p className="text-gray-500 dark:text-gray-400 mt-1">
               Complete tests and earn money for your valuable feedback
             </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl">
-                <Star className="w-5 h-5 text-yellow-300" />
-                <span className="text-white font-semibold">
-                  {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}% Success Rate
-                </span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl">
-                <DollarSign className="w-5 h-5 text-green-300" />
-                <span className="text-white font-semibold">
-                  ${stats.totalEarnings.toFixed(2)} Earned
-                </span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl">
-                <Activity className="w-5 h-5 text-blue-300" />
-                <span className="text-white font-semibold">
-                  {availableTests.length} Available Tests
-                </span>
-              </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <span className="text-sm text-gray-600 dark:text-gray-400">Success Rate:</span>
+              <span className="text-sm font-medium text-gray-900 dark:text-white">
+                {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}%
+              </span>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Enhanced Stats Dashboard */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-indigo-200 dark:border-indigo-800 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all hover:-translate-y-1">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg group-hover:shadow-indigo-500/50 transition-all">
-                <TestTube className="w-6 h-6 text-white" />
-              </div>
-              <ArrowUpRight className="w-5 h-5 text-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-              Total Tests
-            </p>
-            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
-              {stats.total}
-            </p>
-            <div className="h-2 bg-indigo-200 dark:bg-indigo-900/40 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-1000" style={{ width: '100%' }}></div>
+      {/* Key Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        {/* Total Tests */}
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center justify-between mb-3">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <TestTube className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             </div>
           </div>
-
-          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-yellow-200 dark:border-yellow-800 hover:border-yellow-500 dark:hover:border-yellow-500 transition-all hover:-translate-y-1">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl shadow-lg group-hover:shadow-yellow-500/50 transition-all">
-                <Clock className="w-6 h-6 text-white" />
-              </div>
-              <Activity className="w-5 h-5 text-yellow-500 animate-pulse" />
-            </div>
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-              Pending
-            </p>
-            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-1">
-              {stats.pending}
-            </p>
-            <div className="text-xs font-semibold text-yellow-600 dark:text-yellow-400">
-              {stats.total > 0 ? Math.round((stats.pending / stats.total) * 100) : 0}% under review
-            </div>
-          </div>
-
-          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-green-200 dark:border-green-800 hover:border-green-500 dark:hover:border-green-500 transition-all hover:-translate-y-1">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl shadow-lg group-hover:shadow-green-500/50 transition-all">
-                <CheckCircle className="w-6 h-6 text-white" />
-              </div>
-              <TrendingUp className="w-5 h-5 text-green-500" />
-            </div>
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-              Approved
-            </p>
-            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
-              {stats.approved}
-            </p>
-            <div className="h-2 bg-green-200 dark:bg-green-900/40 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-green-600 to-emerald-600 transition-all duration-1000" 
-                style={{ width: `${stats.total > 0 ? (stats.approved / stats.total) * 100 : 0}%` }}
-              ></div>
-            </div>
-          </div>
-
-          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-green-200 dark:border-green-800 hover:border-green-500 dark:hover:border-green-500 transition-all hover:-translate-y-1">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-green-600 to-teal-600 rounded-xl shadow-lg group-hover:shadow-green-500/50 transition-all">
-                <DollarSign className="w-6 h-6 text-white" />
-              </div>
-              <TrendingUp className="w-5 h-5 text-green-500" />
-            </div>
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-              Total Earned
-            </p>
-            <p className="text-4xl font-bold text-green-600 dark:text-green-400 mb-1">
-              ${stats.totalEarnings.toFixed(2)}
-            </p>
-            <div className="text-xs font-semibold text-gray-600 dark:text-gray-400">
-              ${(stats.totalEarnings / (stats.approved || 1)).toFixed(2)} avg per test
-            </div>
-          </div>
-
-          <div className="group bg-white dark:bg-gray-900 rounded-2xl shadow-lg hover:shadow-2xl p-6 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-500 dark:hover:border-blue-500 transition-all hover:-translate-y-1">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-3 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl shadow-lg group-hover:shadow-blue-500/50 transition-all">
-                <TrendingUp className="w-6 h-6 text-white" />
-              </div>
-              <CheckCircle className="w-5 h-5 text-blue-500" />
-            </div>
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-              Paid Out
-            </p>
-            <p className="text-4xl font-bold text-gray-900 dark:text-white mb-3">
-              ${stats.paidEarnings.toFixed(2)}
-            </p>
-            <div className="h-2 bg-blue-200 dark:bg-blue-900/40 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-blue-600 to-cyan-600 transition-all duration-1000" 
-                style={{ width: `${stats.totalEarnings > 0 ? (stats.paidEarnings / stats.totalEarnings) * 100 : 0}%` }}
-              ></div>
-            </div>
+          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
+            {stats.total}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Total Tests</p>
+          <div className="mt-3 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+            <div className="h-full bg-gray-600 dark:bg-gray-400 rounded-full" style={{ width: '100%' }}></div>
           </div>
         </div>
 
-        {/* Enhanced Achievement & Performance Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Performance Score with Circular Progress */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 p-1 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1">
-            <div className="bg-white dark:bg-gray-900 p-6 rounded-[14px] h-full">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-3 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl shadow-lg">
-                  <Star className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Success Rate</h3>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">Your approval ratio</p>
-                </div>
-              </div>
-              <div className="text-center mb-4">
-                <div className="relative inline-flex items-center justify-center">
-                  <svg className="w-32 h-32 transform -rotate-90">
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r="56"
-                      stroke="currentColor"
-                      strokeWidth="8"
-                      fill="none"
-                      className="text-gray-200 dark:text-gray-800"
-                    />
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r="56"
-                      stroke="url(#gradient1)"
-                      strokeWidth="8"
-                      fill="none"
-                      strokeDasharray={`${2 * Math.PI * 56}`}
-                      strokeDashoffset={`${2 * Math.PI * 56 * (1 - (stats.total > 0 ? (stats.approved / stats.total) : 0))}`}
-                      className="transition-all duration-1000"
-                      strokeLinecap="round"
-                    />
-                    <defs>
-                      <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#a855f7" />
-                        <stop offset="100%" stopColor="#ec4899" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                  <div className="absolute">
-                    <div className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                      {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}%
-                    </div>
-                  </div>
-                </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                  {stats.approved} approved of {stats.total} total
-                </p>
-              </div>
+        {/* Pending */}
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center justify-between mb-3">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <Clock className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             </div>
+            {stats.pending > 0 && (
+              <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                <Activity className="w-3 h-3 animate-pulse" />
+              </span>
+            )}
           </div>
+          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
+            {stats.pending}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Pending Review</p>
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+            {stats.total > 0 ? Math.round((stats.pending / stats.total) * 100) : 0}% under review
+          </p>
+        </div>
 
-          {/* Activity Status with Enhanced Design */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-red-500 to-pink-500 p-1 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1">
-            <div className="bg-white dark:bg-gray-900 p-6 rounded-[14px] h-full">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-3 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl shadow-lg">
-                  <Activity className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">Active Status</h3>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">Keep testing!</p>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Tests Available</span>
-                    <div className="flex items-center gap-1">
-                      <TestTube className="w-4 h-4 text-blue-600" />
-                      <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{availableTests.length}</span>
-                    </div>
-                  </div>
-                  <div className="h-2 bg-blue-200 dark:bg-blue-900/40 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 animate-pulse" style={{ width: '75%' }}></div>
-                  </div>
-                </div>
-                <div className="p-4 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20 rounded-xl border border-yellow-200 dark:border-yellow-800">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Pending Review</span>
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-4 h-4 text-yellow-600" />
-                      <span className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pending}</span>
-                    </div>
-                  </div>
-                  <div className="h-2 bg-yellow-200 dark:bg-yellow-900/40 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-yellow-600 to-orange-600 animate-pulse" style={{ width: `${stats.total > 0 ? (stats.pending / stats.total) * 100 : 0}%` }}></div>
-                  </div>
-                </div>
-              </div>
+        {/* Approved */}
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center justify-between mb-3">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <CheckCircle className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             </div>
+            {stats.approved > 0 && (
+              <TrendingUp className="w-4 h-4 text-emerald-500" />
+            )}
           </div>
-
-          {/* Milestone Tracker with Modern Design */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 p-1 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1">
-            <div className="bg-white dark:bg-gray-900 p-6 rounded-[14px] h-full">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-3 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl shadow-lg">
-                  <Target className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">Next Milestone</h3>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">Keep up the great work!</p>
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div className="p-4 bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 rounded-xl border border-indigo-200 dark:border-indigo-800">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600 dark:text-gray-400">To 10 tests</span>
-                    <span className="text-lg font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
-                      {Math.min(stats.total, 10)}/10
-                    </span>
-                  </div>
-                  <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden shadow-inner">
-                    <div 
-                      className="h-full bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 transition-all duration-1000 shadow-lg" 
-                      style={{ width: `${Math.min((stats.total / 10) * 100, 100)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                {stats.total >= 10 ? (
-                  <div className="text-center p-4 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl shadow-lg">
-                    <div className="flex items-center justify-center gap-2">
-                      <Award className="w-5 h-5 text-white" />
-                      <span className="text-sm font-bold text-white">🎉 Milestone Reached!</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {10 - stats.total} more to go!
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
+          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
+            {stats.approved}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Approved</p>
+          <div className="mt-3 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all duration-700" 
+              style={{ width: `${stats.total > 0 ? (stats.approved / stats.total) * 100 : 0}%` }}
+            ></div>
           </div>
         </div>
 
-        {/* Modern Tabs */}
-        <div className="mb-8 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-2 shadow-lg">
-          <nav className="flex space-x-2">
-            <button
-              onClick={() => setActiveTab('available')}
-              className={`flex-1 pb-4 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
-                activeTab === 'available'
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105'
-                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
-              }`}
-            >
-              <div className="flex items-center justify-center gap-2">
-                <TestTube className="w-5 h-5" />
-                <span>Available Tests</span>
-                <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                  activeTab === 'available'
-                    ? 'bg-white/20'
-                    : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400'
-                }`}>
-                  {availableTests.length}
-                </span>
-              </div>
-            </button>
-            <button
-              onClick={() => setActiveTab('my-submissions')}
-              className={`flex-1 pb-4 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
-                activeTab === 'my-submissions'
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg scale-105'
-                  : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
-              }`}
-            >
-              <div className="flex items-center justify-center gap-2">
-                <CheckCircle className="w-5 h-5" />
-                <span>My Submissions</span>
-                <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                  activeTab === 'my-submissions'
-                    ? 'bg-white/20'
-                    : 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-                }`}>
-                  {submissions.length}
-                </span>
-              </div>
-            </button>
-          </nav>
+        {/* Total Earned */}
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center justify-between mb-3">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <DollarSign className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+            </div>
+          </div>
+          <p className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
+            ${stats.totalEarnings.toFixed(2)}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Total Earned</p>
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
+            ${(stats.totalEarnings / (stats.approved || 1)).toFixed(2)} avg per test
+          </p>
         </div>
 
-        {/* Available Tests Tab */}
-        {activeTab === 'available' && (
-          <div>
-            {/* Search and Filter */}
-            <div className="flex flex-col sm:flex-row gap-4 mb-6">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search available tests..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-900 dark:text-white"
+        {/* Paid Out */}
+        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center justify-between mb-3">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+            </div>
+          </div>
+          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
+            ${stats.paidEarnings.toFixed(2)}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Paid Out</p>
+          <div className="mt-3 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gray-600 dark:bg-gray-400 rounded-full transition-all duration-700" 
+              style={{ width: `${stats.totalEarnings > 0 ? (stats.paidEarnings / stats.totalEarnings) * 100 : 0}%` }}
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Performance & Progress */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+        {/* Success Rate */}
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <Target className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+            </div>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Success Rate</span>
+          </div>
+          <div className="text-center mb-4">
+            <div className="relative inline-flex items-center justify-center">
+              <svg className="w-28 h-28 transform -rotate-90">
+                <circle
+                  cx="56"
+                  cy="56"
+                  r="48"
+                  stroke="currentColor"
+                  strokeWidth="6"
+                  fill="none"
+                  className="text-gray-100 dark:text-gray-800"
                 />
+                <circle
+                  cx="56"
+                  cy="56"
+                  r="48"
+                  stroke="currentColor"
+                  strokeWidth="6"
+                  fill="none"
+                  strokeDasharray={`${2 * Math.PI * 48}`}
+                  strokeDashoffset={`${2 * Math.PI * 48 * (1 - (stats.total > 0 ? (stats.approved / stats.total) : 0))}`}
+                  className="text-emerald-500 dark:text-emerald-400 transition-all duration-1000"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="absolute">
+                <div className="text-2xl font-semibold text-gray-900 dark:text-white">
+                  {stats.total > 0 ? Math.round((stats.approved / stats.total) * 100) : 0}%
+                </div>
               </div>
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value)}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-900 dark:text-white"
-              >
-                <option value="all">All Types</option>
-                <option value="basic_survey">Basic Survey</option>
-                <option value="video_insights">Video Insights</option>
-                <option value="deep_dive">Deep Dive</option>
-              </select>
             </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              {stats.approved} approved of {stats.total} total
+            </p>
+          </div>
+        </div>
 
-            {filteredAvailableTests.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
-                <TestTube className="w-20 h-20 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                  No available tests
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-6">
-                  {searchTerm || filterType !== 'all' 
-                    ? 'Try adjusting your search or filter criteria'
-                    : 'Check back later for new testing opportunities'
-                  }
-                </p>
-                <Link
-                  href="/marketplace"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-semibold"
-                >
-                  Browse Marketplace
-                </Link>
+        {/* Activity Status */}
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <Activity className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+            </div>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Status</span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-gray-600 dark:text-gray-400">Tests Available</span>
+                <div className="flex items-center gap-1">
+                  <TestTube className="w-4 h-4 text-gray-500" />
+                  <span className="text-lg font-semibold text-gray-900 dark:text-white">{availableTests.length}</span>
+                </div>
+              </div>
+              <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div className="h-full bg-gray-500 dark:bg-gray-400 rounded-full" style={{ width: '75%' }}></div>
+              </div>
+            </div>
+            <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-gray-600 dark:text-gray-400">Pending Review</span>
+                <div className="flex items-center gap-1">
+                  <Clock className="w-4 h-4 text-amber-500" />
+                  <span className="text-lg font-semibold text-gray-900 dark:text-white">{stats.pending}</span>
+                </div>
+              </div>
+              <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-amber-500 dark:bg-amber-400 rounded-full" 
+                  style={{ width: `${stats.total > 0 ? (stats.pending / stats.total) * 100 : 0}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Milestone */}
+        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-800">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+            </div>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Next Milestone</span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-gray-600 dark:text-gray-400">Progress to 10 tests</span>
+                <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                  {Math.min(stats.total, 10)}/10
+                </span>
+              </div>
+              <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gray-600 dark:bg-gray-400 rounded-full transition-all duration-700" 
+                  style={{ width: `${Math.min((stats.total / 10) * 100, 100)}%` }}
+                ></div>
+              </div>
+            </div>
+            {stats.total >= 10 ? (
+              <div className="text-center p-3 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-800">
+                <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">🎉 Milestone Reached!</span>
               </div>
             ) : (
-              <div className="grid gap-4">
-                {filteredAvailableTests.map((test) => (
-                  <div
-                    key={test.id}
-                    className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800 hover:shadow-lg transition-shadow"
-                  >
-                    <div className="flex flex-col lg:flex-row justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-start gap-3 mb-3">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                                {test.title}
-                              </h3>
-                              <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                                {test.status}
-                              </span>
-                            </div>
-                            <p className="text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">
-                              {test.description}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-                              <div className="flex items-center gap-1">
-                                <DollarSign className="w-4 h-4 text-green-600" />
-                                <span className="font-semibold text-green-600 dark:text-green-400">
-                                  ${test.price_per_tester}
-                                </span>
-                                <span className="text-gray-500">per tester</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <TestTube className="w-4 h-4" />
-                                <span>Type: {test.test_type}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <Clock className="w-4 h-4" />
-                                <span>
-                                  {test.test_type === 'basic_survey' ? '5-7 min' :
-                                   test.test_type === 'video_insights' ? '10-15 min' : '10-15 min'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex lg:flex-col gap-2">
-                        <Link
-                          href={`/marketplace/${test.id}`}
-                          className="flex items-center justify-center gap-2 px-6 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-lg transition-colors font-semibold"
-                        >
-                          <TestTube className="w-4 h-4" />
-                          <span>Start Test</span>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div className="text-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  {10 - stats.total} more to go!
+                </span>
               </div>
             )}
           </div>
-        )}
+        </div>
+      </div>
 
-        {/* My Submissions Tab */}
-        {activeTab === 'my-submissions' && (
-          <div>
-            {submissions.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
-                <AlertCircle className="w-20 h-20 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-                  No submissions yet
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-6">
-                  Start testing projects to build your portfolio and earn money
-                </p>
-                <button
-                  onClick={() => setActiveTab('available')}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-semibold"
-                >
-                  View Available Tests
-                </button>
+      {/* Tabs */}
+      <div className="mb-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-1.5">
+        <nav className="flex space-x-1">
+          <button
+            onClick={() => setActiveTab('available')}
+            className={`flex-1 px-4 py-2.5 rounded-lg font-medium text-sm transition-all ${
+              activeTab === 'available'
+                ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-2">
+              <TestTube className="w-4 h-4" />
+              <span>Available Tests</span>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
+                activeTab === 'available'
+                  ? 'bg-white/20 dark:bg-gray-900/20'
+                  : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+              }`}>
+                {availableTests.length}
+              </span>
+            </div>
+          </button>
+          <button
+            onClick={() => setActiveTab('my-submissions')}
+            className={`flex-1 px-4 py-2.5 rounded-lg font-medium text-sm transition-all ${
+              activeTab === 'my-submissions'
+                ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'
+                : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-2">
+              <CheckCircle className="w-4 h-4" />
+              <span>My Submissions</span>
+              <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
+                activeTab === 'my-submissions'
+                  ? 'bg-white/20 dark:bg-gray-900/20'
+                  : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+              }`}>
+                {submissions.length}
+              </span>
+            </div>
+          </button>
+        </nav>
+      </div>
+
+      {/* Available Tests Tab */}
+      {activeTab === 'available' && (
+        <div>
+          {/* Search and Filter */}
+          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search available tests..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-gray-100 focus:border-transparent dark:bg-gray-900 dark:text-white transition-all"
+              />
+            </div>
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              className="px-4 py-2.5 text-sm border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-gray-100 focus:border-transparent dark:bg-gray-900 dark:text-white transition-all"
+            >
+              <option value="all">All Types</option>
+              <option value="basic_survey">Basic Survey</option>
+              <option value="video_insights">Video Insights</option>
+              <option value="deep_dive">Deep Dive</option>
+            </select>
+          </div>
+
+          {filteredAvailableTests.length === 0 ? (
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-12 text-center">
+              <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded-xl inline-block mb-4">
+                <TestTube className="w-10 h-10 text-gray-400" />
               </div>
-            ) : (
-              <div className="grid gap-4">
-                {submissions.map((submission) => (
-                  <div
-                    key={submission.id}
-                    className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-800"
-                  >
-                    <div className="flex flex-col lg:flex-row justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-start gap-3 mb-3">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                                {submission.project?.title || 'Project'}
-                              </h3>
-                              <span
-                                className={`px-3 py-1 text-xs font-semibold rounded-full ${
-                                  submission.status === 'approved'
-                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                    : submission.status === 'rejected'
-                                    ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                                    : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                                }`}
-                              >
-                                {submission.status}
-                              </span>
-                            </div>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                              Submitted {new Date(submission.created_at).toLocaleDateString()}
-                            </p>
-                            <p className="text-gray-700 dark:text-gray-300 mb-3 line-clamp-2">
-                              {submission.test_results}
-                            </p>
-                            <div className="flex flex-wrap items-center gap-4 text-sm">
-                              <div className="flex items-center gap-1">
-                                <DollarSign className="w-4 h-4 text-green-600" />
-                                <span className="font-semibold text-green-600 dark:text-green-400">
-                                  ${submission.payout_amount}
-                                </span>
-                              </div>
-                              <span
-                                className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                                  submission.payout_status === 'paid'
-                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                    : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                                }`}
-                              >
-                                {submission.payout_status}
-                              </span>
-                            </div>
-                          </div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                No available tests
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
+                {searchTerm || filterType !== 'all' 
+                  ? 'Try adjusting your search or filter criteria'
+                  : 'Check back later for new testing opportunities'
+                }
+              </p>
+              <Link
+                href="/marketplace"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all"
+              >
+                Browse Marketplace
+              </Link>
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
+              {filteredAvailableTests.map((test) => (
+                <div
+                  key={test.id}
+                  className="p-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                >
+                  <div className="flex flex-col lg:flex-row justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                          {test.title}
+                        </h3>
+                        <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+                          {test.status}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 line-clamp-1">
+                        {test.description}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                        <div className="flex items-center gap-1">
+                          <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                            ${test.price_per_tester}
+                          </span>
+                          <span>per tester</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <TestTube className="w-3.5 h-3.5" />
+                          <span>{test.test_type}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>
+                            {test.test_type === 'basic_survey' ? '5-7 min' :
+                             test.test_type === 'video_insights' ? '10-15 min' : '10-15 min'}
+                          </span>
                         </div>
                       </div>
-                      <div className="flex lg:flex-col gap-2">
-                        <Link
-                          href={`/marketplace/${submission.test_id}`}
-                          className="flex items-center justify-center gap-2 px-4 py-2 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors font-medium"
-                        >
-                          <Eye className="w-4 h-4" />
-                          <span>View</span>
-                        </Link>
-                      </div>
+                    </div>
+                    <div className="flex items-center">
+                      <Link
+                        href={`/marketplace/${test.id}`}
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all"
+                      >
+                        <TestTube className="w-4 h-4" />
+                        <span>Start Test</span>
+                      </Link>
                     </div>
                   </div>
-                ))}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* My Submissions Tab */}
+      {activeTab === 'my-submissions' && (
+        <div>
+          {submissions.length === 0 ? (
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 p-12 text-center">
+              <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded-xl inline-block mb-4">
+                <AlertCircle className="w-10 h-10 text-gray-400" />
               </div>
-            )}
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                No submissions yet
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
+                Start testing projects to build your portfolio and earn money
+              </p>
+              <button
+                onClick={() => setActiveTab('available')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all"
+              >
+                View Available Tests
+              </button>
+            </div>
+          ) : (
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
+              {submissions.map((submission) => (
+                <div
+                  key={submission.id}
+                  className="p-5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                >
+                  <div className="flex flex-col lg:flex-row justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-3 mb-2">
+                        <h3 className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                          {submission.project?.title || 'Project'}
+                        </h3>
+                        <span
+                          className={`px-2 py-0.5 text-xs font-medium rounded-full ${
+                            submission.status === 'approved'
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                              : submission.status === 'rejected'
+                              ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                              : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                          }`}
+                        >
+                          {submission.status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                        Submitted {new Date(submission.created_at).toLocaleDateString()}
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-1">
+                        {submission.test_results}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-4 text-xs">
+                        <div className="flex items-center gap-1">
+                          <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                            ${submission.payout_amount}
+                          </span>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 rounded text-xs font-medium ${
+                            submission.payout_status === 'paid'
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                              : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                          }`}
+                        >
+                          {submission.payout_status}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center">
+                      <Link
+                        href={`/marketplace/${submission.test_id}`}
+                        className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>View</span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Quick Actions */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+        <Link
+          href="/tester/earnings"
+          className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all"
+        >
+          <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+            <DollarSign className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </div>
-        )}
+          <span className="font-medium text-gray-900 dark:text-white">
+            View Earnings
+          </span>
+          <ChevronRight className="w-4 h-4 text-gray-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+        </Link>
+
+        <Link
+          href="/tester/profile"
+          className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all"
+        >
+          <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+            <Target className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+          </div>
+          <span className="font-medium text-gray-900 dark:text-white">
+            Edit Profile
+          </span>
+          <ChevronRight className="w-4 h-4 text-gray-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+        </Link>
+
+        <Link
+          href="/marketplace"
+          className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all"
+        >
+          <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
+            <TestTube className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+          </div>
+          <span className="font-medium text-gray-900 dark:text-white">
+            Browse Marketplace
+          </span>
+          <ChevronRight className="w-4 h-4 text-gray-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+        </Link>
+      </div>
     </div>
   )
 }
-

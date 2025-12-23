@@ -197,23 +197,41 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
     console.log(`Test payment completed for test ${testId}`)
   }
 
-  // For subscription checkouts, ensure subscription metadata is propagated
-  // The subscription events will handle the main update, but we can verify
+  // For subscription checkouts, directly handle the subscription update
+  // This ensures the subscription is recorded even if subscription events fail
   if (session.mode === 'subscription' && session.subscription) {
     const subscriptionId = typeof session.subscription === 'string'
       ? session.subscription
       : session.subscription.id
 
+    const customerId = typeof session.customer === 'string'
+      ? session.customer
+      : session.customer?.id
+
+    if (!customerId) {
+      console.error('No customer ID in checkout session')
+      return
+    }
+
     try {
+      // Fetch the full subscription from Stripe
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+      
       // Ensure the subscription has user_id in metadata
       await stripe.subscriptions.update(subscriptionId, {
         metadata: {
           user_id: userId,
         },
       })
-      console.log(`Ensured user_id metadata on subscription ${subscriptionId}`)
+      
+      console.log(`Processing subscription ${subscriptionId} from checkout session for user ${userId}`)
+      
+      // Directly update the user subscription (don't rely solely on subscription events)
+      await updateUserSubscription(userId, subscription, customerId)
+      
+      console.log(`Subscription ${subscriptionId} successfully processed for user ${userId}`)
     } catch (error) {
-      console.error('Error updating subscription metadata:', error)
+      console.error('Error processing subscription from checkout:', error)
     }
   }
 }
@@ -224,21 +242,31 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
     ? subscription.customer
     : subscription.customer.id
 
+  console.log(`Processing subscription change: ${subscription.id}, status: ${subscription.status}`)
+  console.log(`  User ID from metadata: ${userId || 'not found'}`)
+  console.log(`  Customer ID: ${customerId}`)
+
   let targetUserId = userId
 
   // If no user_id in metadata, try to find user by customer ID
   if (!targetUserId) {
-    const { data: profile } = await supabaseAdmin
+    console.log(`  Looking up user by stripe_customer_id: ${customerId}`)
+    const { data: profile, error: profileError } = await supabaseAdmin
       .from('profiles')
       .select('id')
       .eq('stripe_customer_id', customerId)
       .single()
 
+    if (profileError) {
+      console.error('  Error looking up profile:', profileError)
+    }
+
     if (!profile) {
-      console.error('Could not find user for subscription:', subscription.id)
+      console.error('  Could not find user for subscription:', subscription.id)
       return
     }
     targetUserId = profile.id
+    console.log(`  Found user by customer ID: ${targetUserId}`)
   }
 
   await updateUserSubscription(targetUserId, subscription, customerId)
@@ -249,6 +277,8 @@ async function updateUserSubscription(
   subscription: Stripe.Subscription,
   customerId: string
 ) {
+  console.log(`Updating subscription for user ${userId}`)
+  
   // Get the price ID from the subscription
   const subscriptionItem = subscription.items.data[0]
   const priceId = subscriptionItem?.price.id
@@ -258,8 +288,11 @@ async function updateUserSubscription(
     return
   }
 
+  console.log(`  Price ID: ${priceId}`)
+
   // Look up the plan slug from the database using the price ID
   const planSlug = await getPlanSlugFromPriceId(priceId)
+  console.log(`  Plan slug: ${planSlug}`)
 
   // Map subscription status
   const profileStatus = mapSubscriptionStatus(
@@ -267,6 +300,7 @@ async function updateUserSubscription(
     subscription.cancel_at_period_end
   )
   const detailedStatus = mapDetailedSubscriptionStatus(subscription.status)
+  console.log(`  Status: ${subscription.status} -> profile: ${profileStatus}, detailed: ${detailedStatus}`)
 
   // Get current period from subscription item (Stripe API structure)
   // In newer Stripe API versions, period is on the subscription item
@@ -282,8 +316,10 @@ async function updateUserSubscription(
     ? new Date(periodStart * 1000).toISOString()
     : null
 
+  console.log(`  Period: ${currentPeriodStart} to ${currentPeriodEnd}`)
+
   // Update user profile with subscription info
-  const { error: profileError } = await supabaseAdmin
+  const { error: profileError, data: profileData } = await supabaseAdmin
     .from('profiles')
     .update({
       subscription_tier: planSlug,
@@ -293,37 +329,44 @@ async function updateUserSubscription(
       stripe_customer_id: customerId,
     })
     .eq('id', userId)
+    .select()
 
   if (profileError) {
     console.error('Error updating user profile:', profileError)
+  } else {
+    console.log(`  Profile updated successfully:`, profileData)
   }
 
   // Upsert into subscriptions table for detailed tracking
-  const { error: subscriptionError } = await supabaseAdmin
+  const subscriptionData = {
+    user_id: userId,
+    stripe_subscription_id: subscription.id,
+    stripe_customer_id: customerId,
+    stripe_price_id: priceId,
+    plan: planSlug,
+    status: detailedStatus,
+    current_period_start: currentPeriodStart,
+    current_period_end: currentPeriodEnd,
+    cancel_at_period_end: subscription.cancel_at_period_end,
+    metadata: {
+      stripe_status: subscription.status,
+      created: subscription.created,
+    },
+  }
+  
+  console.log(`  Upserting subscription record:`, subscriptionData)
+
+  const { error: subscriptionError, data: subscriptionResult } = await supabaseAdmin
     .from('subscriptions')
-    .upsert(
-      {
-        user_id: userId,
-        stripe_subscription_id: subscription.id,
-        stripe_customer_id: customerId,
-        stripe_price_id: priceId,
-        plan: planSlug,
-        status: detailedStatus,
-        current_period_start: currentPeriodStart,
-        current_period_end: currentPeriodEnd,
-        cancel_at_period_end: subscription.cancel_at_period_end,
-        metadata: {
-          stripe_status: subscription.status,
-          created: subscription.created,
-        },
-      },
-      {
-        onConflict: 'stripe_subscription_id',
-      }
-    )
+    .upsert(subscriptionData, {
+      onConflict: 'stripe_subscription_id',
+    })
+    .select()
 
   if (subscriptionError) {
     console.error('Error upserting subscription record:', subscriptionError)
+  } else {
+    console.log(`  Subscription record upserted successfully:`, subscriptionResult)
   }
 
   console.log(`Subscription ${subscription.id} updated for user ${userId}: ${planSlug} (${profileStatus})`)

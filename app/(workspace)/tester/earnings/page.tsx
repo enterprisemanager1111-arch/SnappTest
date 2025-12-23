@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Transaction, TestResponse } from '@/lib/types/database.types'
+import toast from 'react-hot-toast'
 import {
   ArrowLeft,
   DollarSign,
@@ -233,7 +234,7 @@ export default function TesterEarnings() {
                   Earnings History
                 </h2>
                 <button
-                  onClick={() => alert('Export functionality coming soon!')}
+                  onClick={() => toast('Export functionality coming soon!', { icon: '📥' })}
                   className="flex items-center gap-2 px-4 py-2 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors"
                 >
                   <Download className="w-4 h-4" />

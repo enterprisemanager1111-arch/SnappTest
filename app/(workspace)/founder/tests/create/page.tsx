@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { TestType, QuestionType } from '@/lib/types/database.types'
+import toast from 'react-hot-toast'
 import { 
   ArrowLeft, 
   Plus, 
@@ -142,7 +143,7 @@ export default function CreateTestPage() {
       return publicUrl
     } catch (error) {
       console.error('Error uploading file:', error)
-      alert('Failed to upload file')
+      toast.error('Failed to upload file')
       return null
     } finally {
       setUploadingFile(false)
@@ -183,7 +184,7 @@ export default function CreateTestPage() {
   // Save as draft
   const saveDraft = async () => {
     if (!user || !title.trim()) {
-      alert('Please enter a test title')
+      toast.error('Please enter a test title')
       return
     }
 
@@ -245,11 +246,11 @@ export default function CreateTestPage() {
         if (questionsError) throw questionsError
       }
 
-      alert('Test saved as draft!')
+      toast.success('Test saved as draft!')
       router.push('/founder/dashboard')
     } catch (error) {
       console.error('Error saving draft:', error)
-      alert('Failed to save draft')
+      toast.error('Failed to save draft')
     } finally {
       setLoading(false)
     }
@@ -258,7 +259,7 @@ export default function CreateTestPage() {
   // Proceed to payment
   const proceedToPayment = () => {
     // TODO: Implement Stripe payment integration
-    alert('Payment integration coming soon! For now, saving as draft.')
+    toast('Payment integration coming soon! Saving as draft...', { icon: '💳' })
     saveDraft()
   }
 

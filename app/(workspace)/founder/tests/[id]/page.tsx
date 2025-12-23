@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import toast from 'react-hot-toast'
 import { 
   Test, 
   TestResponse, 
@@ -124,11 +125,11 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
 
       if (error) throw error
       
-      alert('✅ Response approved! Tester will receive payment.')
+      toast.success('Response approved! Tester will receive payment.')
       fetchTestDetails()
     } catch (error: any) {
       console.error('Error approving response:', error)
-      alert(error.message || 'Failed to approve response')
+      toast.error(error.message || 'Failed to approve response')
     }
   }
 
@@ -146,11 +147,11 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
 
       if (error) throw error
       
-      alert('Response rejected.')
+      toast.success('Response rejected.')
       fetchTestDetails()
     } catch (error: any) {
       console.error('Error rejecting response:', error)
-      alert(error.message || 'Failed to reject response')
+      toast.error(error.message || 'Failed to reject response')
     }
   }
 
@@ -163,11 +164,11 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
 
       if (error) throw error
       
-      alert(`Rated ${rating}/5 stars`)
+      toast.success(`Rated ${rating}/5 stars`)
       fetchTestDetails()
     } catch (error: any) {
       console.error('Error rating response:', error)
-      alert(error.message || 'Failed to rate response')
+      toast.error(error.message || 'Failed to rate response')
     }
   }
 
@@ -494,14 +495,14 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
               </h3>
               <div className="space-y-3">
                 <button
-                  onClick={() => alert('AI Summary generation coming soon!')}
+                  onClick={() => toast('AI Summary generation coming soon!', { icon: '🤖' })}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
                 >
                   <BarChart3 className="w-4 h-4" />
                   Generate AI Summary
                 </button>
                 <button
-                  onClick={() => alert('Export functionality coming soon!')}
+                  onClick={() => toast('Export functionality coming soon!', { icon: '📥' })}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
                 >
                   <Download className="w-4 h-4" />

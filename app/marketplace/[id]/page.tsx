@@ -7,6 +7,7 @@ import { Test, TestResponse, TestQuestion, TestAsset, ResponseAnswer } from '@/l
 import { Navbar } from '@/components/Navbar'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import toast from 'react-hot-toast'
 import { 
   ArrowLeft, 
   DollarSign, 
@@ -172,12 +173,12 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
   const handleSubmitTest = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!user || !profile || profile.role !== 'tester' || !testId) {
-      alert('Please sign in as a tester to submit')
+      toast.error('Please sign in as a tester to submit')
       return
     }
 
     if (!validateAnswers()) {
-      alert('Please answer all required questions')
+      toast.error('Please answer all required questions')
       return
     }
 
@@ -224,11 +225,11 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
         if (answersError) throw answersError
       }
 
-      alert('✅ Test submitted successfully! You\'ll receive payment once approved.')
+      toast.success('Test submitted successfully! You\'ll receive payment once approved.')
       router.push('/tester/dashboard')
     } catch (error: any) {
       console.error('Error submitting test:', error)
-      alert(error.message || 'Failed to submit test')
+      toast.error(error.message || 'Failed to submit test')
     } finally {
       setSubmitting(false)
     }

@@ -9,13 +9,13 @@ import Image from 'next/image'
 import { Mail, Lock, User, Target, Award, ArrowRight, LogIn } from 'lucide-react'
 import { UserRole } from '@/lib/types/database.types'
 import { motion } from 'framer-motion'
+import toast from 'react-hot-toast'
 
 function SignUpForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState<UserRole>('founder')
-  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { signUp } = useAuth()
   const router = useRouter()
@@ -30,11 +30,12 @@ function SignUpForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError('')
     setLoading(true)
 
     try {
       await signUp(email, password, fullName, role)
+      
+      toast.success('Account created successfully! Welcome aboard!')
       
       // Redirect based on the role they selected during signup
       if (role === 'founder') {
@@ -48,7 +49,7 @@ function SignUpForm() {
         router.push('/marketplace')
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to sign up')
+      toast.error(err.message || 'Failed to sign up')
     } finally {
       setLoading(false)
     }
@@ -94,16 +95,6 @@ function SignUpForm() {
 
           {/* Form */}
           <form className="space-y-5" onSubmit={handleSubmit}>
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
-              >
-                <p className="text-sm text-red-800 dark:text-red-400">{error}</p>
-              </motion.div>
-            )}
-
             <div>
               <label htmlFor="fullName" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                 Full Name

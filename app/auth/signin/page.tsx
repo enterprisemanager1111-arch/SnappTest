@@ -14,7 +14,6 @@ import toast from 'react-hot-toast'
 export default function SignIn() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [shouldRedirect, setShouldRedirect] = useState(false)
   const { signIn, profile, user } = useAuth()
@@ -45,7 +44,6 @@ export default function SignIn() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError('')
     setLoading(true)
 
     try {
@@ -69,11 +67,12 @@ export default function SignIn() {
         toast.success('Please enter your 2FA code')
       } else {
         // No 2FA, proceed with normal login
+        toast.success('Sign in successful! Redirecting...')
         setShouldRedirect(true)
         setLoading(false)
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to sign in')
+      toast.error(err.message || 'Failed to sign in')
       setLoading(false)
       setShouldRedirect(false)
     }
@@ -93,7 +92,6 @@ export default function SignIn() {
     }
 
     setVerifying2FA(true)
-    setError('')
 
     try {
       // Create a challenge first
@@ -119,7 +117,6 @@ export default function SignIn() {
       toast.success('2FA verification successful')
       setShouldRedirect(true)
     } catch (err: any) {
-      setError(err.message || 'Invalid verification code')
       toast.error(err.message || 'Invalid verification code')
     } finally {
       setVerifying2FA(false)
@@ -167,16 +164,6 @@ export default function SignIn() {
           {/* Form */}
           {!requires2FA ? (
             <form className="space-y-5" onSubmit={handleSubmit}>
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
-                >
-                  <p className="text-sm text-red-800 dark:text-red-400">{error}</p>
-                </motion.div>
-              )}
-
               <div>
                 <label htmlFor="email" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Email address
@@ -255,16 +242,6 @@ export default function SignIn() {
                 </p>
               </div>
 
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
-                >
-                  <p className="text-sm text-red-800 dark:text-red-400">{error}</p>
-                </motion.div>
-              )}
-
               <div>
                 <label htmlFor="code" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Verification Code
@@ -311,7 +288,6 @@ export default function SignIn() {
                   setRequires2FA(false)
                   setVerificationCode('')
                   setFactorId(null)
-                  setError('')
                   // Sign out to reset session
                   supabase.auth.signOut()
                 }}

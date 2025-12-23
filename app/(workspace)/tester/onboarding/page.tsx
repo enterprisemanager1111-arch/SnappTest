@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { AgeRange, DeviceType, PayoutMethod } from '@/lib/types/database.types'
+import toast from 'react-hot-toast'
 import { 
   User, 
   Smartphone, 
@@ -136,11 +137,11 @@ export default function TesterOnboarding() {
 
       if (error) throw error
 
-      alert('✅ Profile completed! You can now start taking tests.')
+      toast.success('Profile completed! You can now start taking tests.')
       router.push('/tester/dashboard')
     } catch (error: any) {
       console.error('Error completing onboarding:', error)
-      alert(error.message || 'Failed to complete profile')
+      toast.error(error.message || 'Failed to complete profile')
     } finally {
       setLoading(false)
     }

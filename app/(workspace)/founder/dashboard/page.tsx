@@ -6,7 +6,13 @@ import { supabase } from '@/lib/supabase/client'
 import { Project } from '@/lib/types/database.types'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { PlusCircle, TestTube, Clock, CheckCircle, XCircle, TrendingUp, DollarSign, BarChart3, Eye, Activity, ArrowUpRight, Calendar, FileText, ChevronRight } from 'lucide-react'
+import { PlusCircle, TestTube, Clock, CheckCircle, TrendingUp, DollarSign, BarChart3, Eye, Activity, ArrowUpRight, Calendar, FileText, ChevronRight, Sparkles, Rocket } from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { PageLoadingSkeleton } from '@/components/LoadingSkeleton'
+import { cn } from '@/lib/utils'
 
 export default function FounderDashboard() {
   const { user, profile, loading: authLoading } = useAuth()
@@ -32,7 +38,8 @@ export default function FounderDashboard() {
       }
       fetchTests()
     }
-  }, [user, profile, authLoading, router])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading])
 
   const fetchTests = async () => {
     if (!user) return
@@ -49,7 +56,6 @@ export default function FounderDashboard() {
       const testsData = data || []
       setTests(testsData)
 
-      // Calculate stats
       setStats({
         active: testsData.filter(t => t.status === 'active').length,
         collecting: testsData.filter(t => t.status === 'collecting').length,
@@ -64,417 +70,373 @@ export default function FounderDashboard() {
   }
 
   if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-gray-300 border-t-gray-900 dark:border-gray-700 dark:border-t-gray-100"></div>
-      </div>
-    )
+    return <PageLoadingSkeleton />
   }
 
   if (!user || profile?.role !== 'founder') {
     return null
   }
 
+  const statCards = [
+    { 
+      label: 'Active Tests', 
+      value: stats.active, 
+      icon: TestTube, 
+      gradient: 'from-emerald-400 to-teal-500',
+      bgGradient: 'from-emerald-500/5 to-teal-500/5',
+      shadowColor: 'shadow-emerald-500/5',
+      badgeVariant: 'active' as const,
+      showLive: stats.active > 0
+    },
+    { 
+      label: 'Collecting', 
+      value: stats.collecting, 
+      icon: Clock, 
+      gradient: 'from-amber-400 to-orange-500',
+      bgGradient: 'from-amber-500/5 to-orange-500/5',
+      shadowColor: 'shadow-amber-500/5',
+      badgeVariant: 'collecting' as const,
+      showLive: stats.collecting > 0
+    },
+    { 
+      label: 'Completed', 
+      value: stats.completed, 
+      icon: CheckCircle, 
+      gradient: 'from-indigo-400 to-violet-500',
+      bgGradient: 'from-indigo-500/5 to-violet-500/5',
+      shadowColor: 'shadow-indigo-500/5',
+      badgeVariant: 'completed' as const,
+      showLive: false
+    },
+    { 
+      label: 'Drafts', 
+      value: stats.draft, 
+      icon: FileText, 
+      gradient: 'from-violet-400 to-purple-500',
+      bgGradient: 'from-violet-500/5 to-purple-500/5',
+      shadowColor: 'shadow-violet-500/5',
+      badgeVariant: 'draft' as const,
+      showLive: false
+    },
+  ]
+
   return (
-    <div className="w-full">
-      {/* Clean Header */}
-      <div className="mb-8">
+    <div className="w-full relative">
+      {/* Decorative background elements */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full blur-3xl animate-float-slow" />
+        <div className="absolute top-1/2 -left-40 w-80 h-80 bg-gradient-to-br from-secondary/10 to-blue-400/10 rounded-full blur-3xl animate-float-slow animation-delay-4000" />
+      </div>
+
+      {/* Header */}
+      <div className="mb-8 relative animate-fade-in-up">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
-              Welcome back, {profile.full_name}
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400 mt-1">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="p-2 rounded-xl bg-gradient-to-r from-primary via-secondary to-pink-500 animate-pulse-ring">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <h1 className="text-2xl font-bold gradient-text">
+                Welcome back, {profile.full_name}
+              </h1>
+            </div>
+            <p className="text-muted-foreground ml-12">
               Create tests and get instant UX feedback from real users
             </p>
           </div>
-          <Link
-            href="/founder/tests/create"
-            className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all font-medium"
-          >
-            <PlusCircle className="w-4 h-4" />
-            Create New Test
-          </Link>
+          <Button variant="gradient" size="lg" asChild className="group">
+            <Link href="/founder/tests/create">
+              <PlusCircle className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
+              Create New Test
+              <Rocket className="w-4 h-4 opacity-0 -ml-2 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
+            </Link>
+          </Button>
         </div>
       </div>
 
       {/* Key Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {/* Active Tests */}
-        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
-          <div className="flex items-center justify-between mb-3">
-            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <TestTube className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </div>
-            {stats.active > 0 && (
-              <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-                <Activity className="w-3 h-3" />
-                Live
-              </span>
+        {statCards.map((stat, index) => (
+          <Card 
+            key={stat.label}
+            variant="glass" 
+            className={cn(
+              "group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 animate-fade-in-up overflow-hidden",
+              stat.shadowColor
             )}
-          </div>
-          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-            {stats.active}
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Active Tests</p>
-          <div className="mt-3 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all duration-700" 
-              style={{ width: `${tests.length > 0 ? (stats.active / tests.length) * 100 : 0}%` }}
-            ></div>
-          </div>
-        </div>
-
-        {/* Collecting */}
-        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
-          <div className="flex items-center justify-between mb-3">
-            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <Clock className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </div>
-            {stats.collecting > 0 && (
-              <span className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
-                <Activity className="w-3 h-3 animate-pulse" />
-                In Progress
-              </span>
-            )}
-          </div>
-          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-            {stats.collecting}
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Collecting</p>
-          <div className="mt-3 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-amber-500 dark:bg-amber-400 rounded-full transition-all duration-700" 
-              style={{ width: `${tests.length > 0 ? (stats.collecting / tests.length) * 100 : 0}%` }}
-            ></div>
-          </div>
-        </div>
-
-        {/* Completed */}
-        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
-          <div className="flex items-center justify-between mb-3">
-            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <CheckCircle className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </div>
-          </div>
-          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-            {stats.completed}
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Completed</p>
-          <div className="mt-3 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-gray-600 dark:bg-gray-400 rounded-full transition-all duration-700" 
-              style={{ width: `${tests.length > 0 ? (stats.completed / tests.length) * 100 : 0}%` }}
-            ></div>
-          </div>
-        </div>
-
-        {/* Drafts */}
-        <div className="bg-white dark:bg-gray-900 p-5 rounded-xl border border-gray-100 dark:border-gray-800">
-          <div className="flex items-center justify-between mb-3">
-            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <FileText className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </div>
-          </div>
-          <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-            {stats.draft}
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Drafts</p>
-          <div className="mt-3 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-gray-400 dark:bg-gray-600 rounded-full transition-all duration-700" 
-              style={{ width: `${tests.length > 0 ? (stats.draft / tests.length) * 100 : 0}%` }}
-            ></div>
-          </div>
-        </div>
+            style={{ animationDelay: `${(index + 1) * 100}ms` }}
+          >
+            <div className={cn("absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-300", stat.bgGradient)} />
+            <CardContent className="relative p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className={cn("p-2.5 rounded-xl shadow-lg bg-gradient-to-br", stat.gradient)}>
+                  <stat.icon className="w-5 h-5 text-white" />
+                </div>
+                {stat.showLive && (
+                  <Badge variant={stat.badgeVariant} className="gap-1.5">
+                    <span className="w-1.5 h-1.5 bg-current rounded-full animate-pulse" />
+                    {stat.label === 'Active Tests' ? 'Live' : 'Collecting'}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-3xl font-bold text-foreground">{stat.value}</p>
+              <p className="text-sm text-muted-foreground mt-1">{stat.label}</p>
+              <Progress 
+                value={tests.length > 0 ? (stat.value / tests.length) * 100 : 0}
+                variant={stat.badgeVariant === 'active' ? 'success' : stat.badgeVariant === 'collecting' ? 'warning' : 'gradient'}
+                className="mt-3"
+              />
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Secondary Metrics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
         {/* Subscription Info */}
-        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-800">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+        <Card variant="gradient" className="animate-fade-in-up overflow-hidden" style={{ animationDelay: '500ms' }}>
+          <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full blur-3xl" />
+          <CardContent className="relative p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2.5 bg-gradient-to-br from-primary to-secondary rounded-xl shadow-lg">
+                <TrendingUp className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-sm font-semibold text-foreground">Subscription</span>
             </div>
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Subscription</span>
-          </div>
-          <div className="flex items-baseline gap-2 mb-4">
-            <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-              {profile.subscription_tier?.toUpperCase() || 'FREE'}
-            </p>
-            <span className="text-sm text-emerald-600 dark:text-emerald-400">Active</span>
-          </div>
-          <div className="space-y-3 mb-5">
-            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <span className="text-sm text-gray-600 dark:text-gray-400">Tests Created</span>
-              <span className="text-sm font-semibold text-gray-900 dark:text-white">{tests.length}</span>
+            <div className="flex items-baseline gap-3 mb-4">
+              <p className="text-2xl font-bold gradient-text">
+                {profile.subscription_tier?.toUpperCase() || 'FREE'}
+              </p>
+              <Badge variant="active">Active</Badge>
             </div>
-            <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <span className="text-sm text-gray-600 dark:text-gray-400">Active + Collecting</span>
-              <span className="text-sm font-semibold text-gray-900 dark:text-white">{stats.active + stats.collecting}</span>
+            <div className="space-y-3 mb-5">
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-xl">
+                <span className="text-sm text-muted-foreground">Tests Created</span>
+                <span className="text-sm font-bold text-foreground">{tests.length}</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-muted/50 rounded-xl">
+                <span className="text-sm text-muted-foreground">Active + Collecting</span>
+                <span className="text-sm font-bold text-foreground">{stats.active + stats.collecting}</span>
+              </div>
             </div>
-          </div>
-          <Link
-            href="/founder/subscription"
-            className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all"
-          >
-            Manage Subscription
-            <ChevronRight className="w-4 h-4" />
-          </Link>
-        </div>
+            <Button variant="gradient" className="w-full" asChild>
+              <Link href="/founder/subscription">
+                Manage Subscription
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
 
         {/* Progress & Analytics */}
-        <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-800">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-              <BarChart3 className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+        <Card variant="gradient" className="animate-fade-in-up overflow-hidden" style={{ animationDelay: '600ms' }}>
+          <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-gradient-to-br from-blue-400/20 to-primary/20 rounded-full blur-3xl" />
+          <CardContent className="relative p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2.5 bg-gradient-to-br from-blue-400 to-primary rounded-xl shadow-lg">
+                <BarChart3 className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-sm font-semibold text-foreground">Testing Progress</span>
             </div>
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Testing Progress</span>
-          </div>
-          <div className="mb-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-gray-600 dark:text-gray-400">Completion Rate</span>
-              <span className="text-2xl font-semibold text-gray-900 dark:text-white">
-                {tests.length > 0 ? Math.round((stats.completed / tests.length) * 100) : 0}%
-              </span>
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-muted-foreground">Completion Rate</span>
+                <span className="text-2xl font-bold text-emerald-500">
+                  {tests.length > 0 ? Math.round((stats.completed / tests.length) * 100) : 0}%
+                </span>
+              </div>
+              <Progress 
+                value={tests.length > 0 ? (stats.completed / tests.length) * 100 : 0}
+                variant="success"
+                className="h-3"
+              />
             </div>
-            <div className="h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all duration-700" 
-                style={{ width: `${tests.length > 0 ? (stats.completed / tests.length) * 100 : 0}%` }}
-              ></div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="text-center p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
+                <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{stats.active}</div>
+                <div className="text-xs text-emerald-600/70 dark:text-emerald-400/70 mt-0.5 font-medium">Active</div>
+              </div>
+              <div className="text-center p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                <div className="text-xl font-bold text-amber-600 dark:text-amber-400">{stats.collecting}</div>
+                <div className="text-xs text-amber-600/70 dark:text-amber-400/70 mt-0.5 font-medium">Collecting</div>
+              </div>
+              <div className="text-center p-3 bg-primary/10 rounded-xl border border-primary/20">
+                <div className="text-xl font-bold text-primary">{stats.completed}</div>
+                <div className="text-xs text-primary/70 mt-0.5 font-medium">Done</div>
+              </div>
             </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="text-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <div className="text-lg font-semibold text-gray-900 dark:text-white">{stats.active}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Active</div>
-            </div>
-            <div className="text-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <div className="text-lg font-semibold text-gray-900 dark:text-white">{stats.collecting}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Collecting</div>
-            </div>
-            <div className="text-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-              <div className="text-lg font-semibold text-gray-900 dark:text-white">{stats.completed}</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Done</div>
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Test Status Distribution */}
-      <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-800 mb-6">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Test Status Distribution</h3>
-          <div className="text-right">
-            <p className="text-xs text-gray-500 dark:text-gray-400">Total</p>
-            <p className="text-xl font-semibold text-gray-900 dark:text-white">{tests.length}</p>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-            <div className="flex items-center justify-center mb-2">
-              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
-                <TestTube className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+      <Card variant="glass" className="mb-6 animate-fade-in-up overflow-hidden" style={{ animationDelay: '700ms' }}>
+        <CardHeader className="border-b border-border bg-muted/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-gradient-to-br from-secondary to-pink-500 rounded-xl shadow-lg">
+                <Activity className="w-4 h-4 text-white" />
               </div>
+              <CardTitle className="text-sm">Test Status Distribution</CardTitle>
             </div>
-            <div className="text-2xl font-semibold text-gray-900 dark:text-white mb-1">{stats.active}</div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Active</div>
-            <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full" 
-                style={{ width: `${tests.length > 0 ? (stats.active / tests.length) * 100 : 0}%` }}
-              ></div>
+            <div className="text-right">
+              <p className="text-xs text-muted-foreground">Total</p>
+              <p className="text-2xl font-bold gradient-text">{tests.length}</p>
             </div>
           </div>
-          <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-            <div className="flex items-center justify-center mb-2">
-              <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-                <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+        </CardHeader>
+        <CardContent className="p-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {statCards.map((item, index) => (
+              <div 
+                key={item.label}
+                className={cn(
+                  "group text-center p-4 rounded-xl border hover:scale-105 transition-all duration-300",
+                  item.label === 'Active Tests' && "bg-emerald-500/5 border-emerald-500/20",
+                  item.label === 'Collecting' && "bg-amber-500/5 border-amber-500/20",
+                  item.label === 'Completed' && "bg-primary/5 border-primary/20",
+                  item.label === 'Drafts' && "bg-secondary/5 border-secondary/20"
+                )}
+              >
+                <div className="flex items-center justify-center mb-3">
+                  <div className={cn("p-2.5 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300 bg-gradient-to-br", item.gradient)}>
+                    <item.icon className="w-5 h-5 text-white" />
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-foreground mb-1">{item.value}</div>
+                <div className="text-xs text-muted-foreground mb-2 font-medium">{item.label}</div>
+                <Progress 
+                  value={tests.length > 0 ? (item.value / tests.length) * 100 : 0}
+                  variant={item.badgeVariant === 'active' ? 'success' : item.badgeVariant === 'collecting' ? 'warning' : 'gradient'}
+                  className="h-2"
+                />
               </div>
-            </div>
-            <div className="text-2xl font-semibold text-gray-900 dark:text-white mb-1">{stats.collecting}</div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Collecting</div>
-            <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-amber-500 dark:bg-amber-400 rounded-full" 
-                style={{ width: `${tests.length > 0 ? (stats.collecting / tests.length) * 100 : 0}%` }}
-              ></div>
-            </div>
+            ))}
           </div>
-          <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-            <div className="flex items-center justify-center mb-2">
-              <div className="p-2 bg-gray-200 dark:bg-gray-700 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-              </div>
-            </div>
-            <div className="text-2xl font-semibold text-gray-900 dark:text-white mb-1">{stats.completed}</div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Completed</div>
-            <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gray-500 dark:bg-gray-500 rounded-full" 
-                style={{ width: `${tests.length > 0 ? (stats.completed / tests.length) * 100 : 0}%` }}
-              ></div>
-            </div>
-          </div>
-          <div className="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-            <div className="flex items-center justify-center mb-2">
-              <div className="p-2 bg-gray-200 dark:bg-gray-700 rounded-lg">
-                <FileText className="w-5 h-5 text-gray-500 dark:text-gray-500" />
-              </div>
-            </div>
-            <div className="text-2xl font-semibold text-gray-900 dark:text-white mb-1">{stats.draft}</div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">Drafts</div>
-            <div className="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gray-400 dark:bg-gray-600 rounded-full" 
-                style={{ width: `${tests.length > 0 ? (stats.draft / tests.length) * 100 : 0}%` }}
-              ></div>
-            </div>
-          </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Recent Tests */}
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800">
-        <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-gray-600 dark:text-gray-400">
-            Your Tests
-          </h2>
-          {tests.length > 0 && (
-            <Link
-              href="/founder/tests"
-              className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
-            >
-              View All
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          )}
-        </div>
-        {tests.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded-xl inline-block mb-4">
-              <TestTube className="w-10 h-10 text-gray-400" />
+      <Card variant="glass" className="animate-fade-in-up overflow-hidden" style={{ animationDelay: '900ms' }}>
+        <CardHeader className="border-b border-border bg-muted/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-gradient-to-br from-blue-400 to-primary rounded-lg shadow-lg">
+                <TestTube className="w-4 h-4 text-white" />
+              </div>
+              <CardTitle className="text-sm">Your Tests</CardTitle>
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Ready to Get Started?
-            </h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
-              Create your first test and receive instant feedback from real users around the world
-            </p>
-            <Link
-              href="/founder/tests/create"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all"
-            >
-              <PlusCircle className="w-4 h-4" />
-              Create Your First Test
-            </Link>
+            {tests.length > 0 && (
+              <Button variant="ghost" size="sm" asChild className="group">
+                <Link href="/founder/tests">
+                  View All
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </Button>
+            )}
           </div>
+        </CardHeader>
+        
+        {tests.length === 0 ? (
+          <CardContent className="p-12 text-center relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-secondary/5 to-pink-500/5" />
+            <div className="relative">
+              <div className="p-4 bg-gradient-to-br from-primary via-secondary to-pink-500 rounded-2xl inline-block mb-4 shadow-lg animate-bounce-slow">
+                <TestTube className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="text-xl font-bold gradient-text mb-2">Ready to Get Started?</h3>
+              <CardDescription className="mb-6 max-w-sm mx-auto">
+                Create your first test and receive instant feedback from real users around the world
+              </CardDescription>
+              <Button variant="gradient" size="lg" asChild>
+                <Link href="/founder/tests/create">
+                  <PlusCircle className="w-5 h-5" />
+                  Create Your First Test
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
         ) : (
-          <div className="divide-y divide-gray-100 dark:divide-gray-800">
+          <div className="divide-y divide-border">
             {tests.slice(0, 5).map((test) => (
-              <div
-                key={test.id}
-                className="px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-              >
+              <div key={test.id} className="group px-6 py-4 hover:bg-muted/30 transition-all duration-300">
                 <div className="flex flex-col lg:flex-row justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      <h3 className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                         {test.title}
                       </h3>
-                      <span
-                        className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                          test.status === 'active' || test.status === 'collecting'
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                            : test.status === 'completed'
-                            ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400'
-                            : test.status === 'draft'
-                            ? 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-500'
-                            : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                        }`}
+                      <Badge 
+                        variant={
+                          test.status === 'active' ? 'active' :
+                          test.status === 'collecting' ? 'collecting' :
+                          test.status === 'completed' ? 'completed' :
+                          test.status === 'draft' ? 'draft' : 'secondary'
+                        }
                       >
                         {test.status}
-                      </span>
+                      </Badge>
                     </div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 line-clamp-1">
+                    <p className="text-sm text-muted-foreground mb-2 line-clamp-1">
                       {test.description}
                     </p>
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
-                      <div className="flex items-center gap-1">
-                        <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                          ${test.total_price}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <BarChart3 className="w-3.5 h-3.5" />
-                        <span>{test.test_type}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>{new Date(test.created_at).toLocaleDateString()}</span>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="outline" className="gap-1.5">
+                        <DollarSign className="w-3.5 h-3.5 text-emerald-500" />
+                        ${test.total_price}
+                      </Badge>
+                      <Badge variant="outline" className="gap-1.5">
+                        <BarChart3 className="w-3.5 h-3.5 text-primary" />
+                        {test.test_type}
+                      </Badge>
+                      <Badge variant="outline" className="gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-secondary" />
+                        {new Date(test.created_at).toLocaleDateString()}
+                      </Badge>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/marketplace/${test.id}`}
-                      className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                    >
-                      <Eye className="w-4 h-4" />
-                      <span>View</span>
-                    </Link>
+                  <div className="flex items-center">
+                    <Button variant="outline" size="sm" asChild className="group/btn">
+                      <Link href={`/marketplace/${test.id}`}>
+                        <Eye className="w-4 h-4" />
+                        View
+                        <ArrowUpRight className="w-3.5 h-3.5 opacity-0 -ml-1 group-hover/btn:opacity-100 group-hover/btn:ml-0 transition-all" />
+                      </Link>
+                    </Button>
                   </div>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Quick Actions */}
       {tests.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-          <Link
-            href="/founder/tests"
-            className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all"
-          >
-            <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
-              <TestTube className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </div>
-            <span className="font-medium text-gray-900 dark:text-white">
-              All Tests
-            </span>
-            <ChevronRight className="w-4 h-4 text-gray-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-          </Link>
-
-          <Link
-            href="/founder/analytics"
-            className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all"
-          >
-            <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
-              <BarChart3 className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </div>
-            <span className="font-medium text-gray-900 dark:text-white">
-              Analytics
-            </span>
-            <ChevronRight className="w-4 h-4 text-gray-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-          </Link>
-
-          <Link
-            href="/founder/tests/create"
-            className="group flex items-center gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-all"
-          >
-            <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg group-hover:bg-gray-200 dark:group-hover:bg-gray-700 transition-colors">
-              <PlusCircle className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-            </div>
-            <span className="font-medium text-gray-900 dark:text-white">
-              Create Test
-            </span>
-            <ChevronRight className="w-4 h-4 text-gray-400 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-          </Link>
+          {[
+            { href: '/founder/tests', icon: TestTube, label: 'All Tests', gradient: 'from-emerald-400 to-teal-500' },
+            { href: '/founder/analytics', icon: BarChart3, label: 'Analytics', gradient: 'from-primary to-secondary' },
+            { href: '/founder/tests/create', icon: PlusCircle, label: 'Create Test', gradient: 'from-secondary to-pink-500' },
+          ].map((action, index) => (
+            <Card 
+              key={action.href}
+              variant="interactive"
+              className="animate-fade-in-up"
+              style={{ animationDelay: `${1200 + index * 100}ms` }}
+              asChild
+            >
+              <Link href={action.href} className="flex items-center gap-4 p-4 group">
+                <div className={cn("p-3 rounded-xl shadow-lg group-hover:scale-110 transition-transform duration-300 bg-gradient-to-br", action.gradient)}>
+                  <action.icon className="w-5 h-5 text-white" />
+                </div>
+                <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                  {action.label}
+                </span>
+                <ChevronRight className="w-5 h-5 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
+              </Link>
+            </Card>
+          ))}
         </div>
       )}
     </div>

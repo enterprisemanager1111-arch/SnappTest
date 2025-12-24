@@ -5,6 +5,13 @@ import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   BarChart3,
   TrendingUp,
   TrendingDown,
@@ -20,6 +27,7 @@ import {
   ArrowUp,
   ArrowDown,
 } from 'lucide-react'
+import { AnalyticsSkeleton } from '@/components/LoadingSkeleton'
 
 interface AnalyticsData {
   totalTests: number
@@ -186,11 +194,7 @@ export default function FounderAnalyticsPage() {
   }
 
   if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <AnalyticsSkeleton />
   }
 
   if (!user || profile?.role !== 'founder') {
@@ -211,16 +215,17 @@ export default function FounderAnalyticsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <select
-              value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="7d">Last 7 days</option>
-              <option value="30d">Last 30 days</option>
-              <option value="90d">Last 90 days</option>
-              <option value="all">All time</option>
-            </select>
+            <Select value={timeRange} onValueChange={(value) => setTimeRange(value as any)}>
+              <SelectTrigger className="w-[160px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7d">Last 7 days</SelectItem>
+                <SelectItem value="30d">Last 30 days</SelectItem>
+                <SelectItem value="90d">Last 90 days</SelectItem>
+                <SelectItem value="all">All time</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>

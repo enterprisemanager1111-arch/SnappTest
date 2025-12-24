@@ -6,17 +6,20 @@ import { useRouter } from 'next/navigation'
 import { Navbar } from '@/components/Navbar'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Mail, Lock, ArrowRight, Sparkles, Shield } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { Mail, Lock, ArrowRight, Shield, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase/client'
 import toast from 'react-hot-toast'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export default function SignIn() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [shouldRedirect, setShouldRedirect] = useState(false)
-  const { signIn, profile, user } = useAuth()
+  const { profile, user } = useAuth()
   const router = useRouter()
 
   // 2FA state
@@ -25,10 +28,8 @@ export default function SignIn() {
   const [verificationCode, setVerificationCode] = useState('')
   const [verifying2FA, setVerifying2FA] = useState(false)
 
-  // Redirect to dashboard after profile is loaded
   useEffect(() => {
     if (shouldRedirect && profile && user) {
-      // Redirect based on user role
       if (profile.role === 'founder') {
         router.push('/founder/dashboard')
       } else if (profile.role === 'tester') {
@@ -36,7 +37,6 @@ export default function SignIn() {
       } else if (profile.role === 'admin') {
         router.push('/admin/dashboard')
       } else {
-        // Fallback to marketplace if role is not recognized
         router.push('/marketplace')
       }
     }
@@ -47,32 +47,29 @@ export default function SignIn() {
     setLoading(true)
 
     try {
-      // First, attempt sign in with password
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
 
       if (error) throw error
 
-      // Check if user has 2FA enabled
       const { data: factors } = await supabase.auth.mfa.listFactors()
-      const totpFactor = factors?.totp?.find((factor: any) => factor.status === 'verified')
+      const totpFactor = factors?.totp?.find((factor: { status: string }) => factor.status === 'verified')
 
       if (totpFactor) {
-        // User has 2FA enabled, show verification form
         setFactorId(totpFactor.id)
         setRequires2FA(true)
         setLoading(false)
         toast.success('Please enter your 2FA code')
       } else {
-        // No 2FA, proceed with normal login
-        toast.success('Sign in successful! Redirecting...')
+        toast.success('Sign in successful!')
         setShouldRedirect(true)
         setLoading(false)
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to sign in')
+    } catch (err: unknown) {
+      const error = err as Error
+      toast.error(error.message || 'Failed to sign in')
       setLoading(false)
       setShouldRedirect(false)
     }
@@ -94,7 +91,6 @@ export default function SignIn() {
     setVerifying2FA(true)
 
     try {
-      // Create a challenge first
       const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
         factorId: factorId,
       })
@@ -105,7 +101,6 @@ export default function SignIn() {
         throw new Error('Failed to create verification challenge')
       }
 
-      // Verify the code
       const { error: verifyError } = await supabase.auth.mfa.verify({
         factorId: factorId,
         challengeId: challengeData.id,
@@ -116,8 +111,9 @@ export default function SignIn() {
 
       toast.success('2FA verification successful')
       setShouldRedirect(true)
-    } catch (err: any) {
-      toast.error(err.message || 'Invalid verification code')
+    } catch (err: unknown) {
+      const error = err as Error
+      toast.error(error.message || 'Invalid verification code')
     } finally {
       setVerifying2FA(false)
     }
@@ -126,219 +122,160 @@ export default function SignIn() {
   return (
     <>
       <Navbar />
-      <div className="flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-20" style={{ minHeight: 'calc(100vh - 4rem)' }}>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-2xl w-full"
-      >
-        {/* Card */}
-        <div className="bg-white dark:bg-gray-900 p-8 md:p-10 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <Link href="/" className="inline-block">
-              <motion.div
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                className="relative w-48 h-16 mb-6 mx-auto"
-              >
-                <Image
-                  src="/logo-with-text.png"
-                  alt="SnappTest"
-                  fill
-                  className="object-contain"
-                  priority
-                />
-              </motion.div>
-            </Link>
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              Welcome back
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400">
-              Sign in to your account to continue
-            </p>
-          </div>
-
-          {/* Form */}
-          {!requires2FA ? (
-            <form className="space-y-5" onSubmit={handleSubmit}>
-              <div>
-                <label htmlFor="email" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Email address
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all"
-                    placeholder="you@example.com"
+      <div className="min-h-screen flex items-center justify-center px-4 py-12 pt-24">
+        <div className="w-full max-w-md">
+          <Card>
+            <CardHeader className="text-center">
+              <Link href="/" className="inline-block mx-auto mb-4">
+                <div className="relative w-40 h-12">
+                  <Image
+                    src="/logo-with-text.png"
+                    alt="SnappTest"
+                    fill
+                    className="object-contain"
+                    priority
                   />
                 </div>
-              </div>
-
-              <div>
-                <label htmlFor="password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all"
-                    placeholder="••••••••"
-                  />
-                </div>
-              </div>
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={loading}
-                className="group w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-base font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all"
-              >
-                {loading ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Signing in...
-                  </>
-                ) : (
-                  <>
-                    Sign in
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </motion.button>
-            </form>
-          ) : (
-            <form className="space-y-5" onSubmit={handleVerify2FA}>
-              <div className="flex flex-col items-center mb-6">
-                <div className="w-16 h-16 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center mb-4">
-                  <Shield className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                  Two-Factor Authentication
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 text-center">
-                  Enter the 6-digit code from your authenticator app
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="code" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                  Verification Code
-                </label>
-                <input
-                  id="code"
-                  name="code"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  required
-                  value={verificationCode}
-                  onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
-                  className="block w-full px-4 py-3 text-center text-2xl tracking-widest border border-gray-300 dark:border-gray-700 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all"
-                  placeholder="000000"
-                  autoFocus
-                />
-              </div>
-
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={verifying2FA || verificationCode.length !== 6}
-                className="group w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-base font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all"
-              >
-                {verifying2FA ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Verifying...
-                  </>
-                ) : (
-                  <>
-                    Verify Code
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </motion.button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setRequires2FA(false)
-                  setVerificationCode('')
-                  setFactorId(null)
-                  // Sign out to reset session
-                  supabase.auth.signOut()
-                }}
-                className="w-full text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
-              >
-                ← Back to sign in
-              </button>
-            </form>
-          )}
-
-          {/* Divider - Only show when not in 2FA mode */}
-          {!requires2FA && (
-            <>
-              <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-300 dark:border-gray-700"></div>
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white dark:bg-gray-900 text-gray-500">
-                    Don't have an account?
-                  </span>
-                </div>
-              </div>
-
-              {/* Sign Up Link */}
-              <Link href="/auth/signup">
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-base font-semibold text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700 transition-all"
-                >
-                  <Sparkles className="w-5 h-5 text-indigo-600" />
-                  Create an account
-                </motion.div>
               </Link>
-            </>
-          )}
-        </div>
+              <CardTitle className="text-2xl">Welcome back</CardTitle>
+              <CardDescription>Sign in to your account to continue</CardDescription>
+            </CardHeader>
 
-        {/* Footer */}
-        <p className="mt-8 text-center text-sm text-gray-600 dark:text-gray-400">
-          By signing in, you agree to our{' '}
-          <Link href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-            Terms of Service
-          </Link>{' '}
-          and{' '}
-          <Link href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
-            Privacy Policy
-          </Link>
-        </p>
-      </motion.div>
+            <CardContent>
+              {!requires2FA ? (
+                <form className="space-y-4" onSubmit={handleSubmit}>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email address</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10"
+                        placeholder="you@example.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="password"
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="pl-10"
+                        placeholder="••••••••"
+                      />
+                    </div>
+                  </div>
+
+                  <Button type="submit" size="lg" className="w-full" disabled={loading}>
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Signing in...
+                      </>
+                    ) : (
+                      <>
+                        Sign in
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </Button>
+                </form>
+              ) : (
+                <form className="space-y-4" onSubmit={handleVerify2FA}>
+                  <div className="flex flex-col items-center mb-4">
+                    <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                      <Shield className="w-7 h-7 text-primary" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-foreground">Two-Factor Authentication</h3>
+                    <p className="text-sm text-muted-foreground text-center">
+                      Enter the 6-digit code from your authenticator app
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="code">Verification Code</Label>
+                    <Input
+                      id="code"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={6}
+                      required
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ''))}
+                      className="text-center text-2xl tracking-widest"
+                      placeholder="000000"
+                      autoFocus
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full"
+                    disabled={verifying2FA || verificationCode.length !== 6}
+                  >
+                    {verifying2FA ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      <>
+                        Verify Code
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full"
+                    onClick={() => {
+                      setRequires2FA(false)
+                      setVerificationCode('')
+                      setFactorId(null)
+                      supabase.auth.signOut()
+                    }}
+                  >
+                    ← Back to sign in
+                  </Button>
+                </form>
+              )}
+
+              {!requires2FA && (
+                <div className="mt-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Don&apos;t have an account?{' '}
+                    <Link href="/auth/signup" className="text-primary hover:underline font-medium">
+                      Create an account
+                    </Link>
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            By signing in, you agree to our{' '}
+            <Link href="/terms" className="text-primary hover:underline">Terms of Service</Link>
+            {' '}and{' '}
+            <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
+          </p>
+        </div>
       </div>
     </>
   )

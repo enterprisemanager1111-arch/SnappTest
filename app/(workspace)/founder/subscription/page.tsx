@@ -17,6 +17,7 @@ import {
   Star,
   Users
 } from 'lucide-react'
+import { SubscriptionSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
 interface PlanLimits {
@@ -239,14 +240,7 @@ export default function FounderSubscriptionPage() {
   }
 
   if (plansLoading) {
-    return (
-      <div className="w-full flex items-center justify-center min-h-[400px]">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-          <p className="text-gray-600 dark:text-gray-400">Loading plans...</p>
-        </div>
-      </div>
-    )
+    return <SubscriptionSkeleton />
   }
 
   return (

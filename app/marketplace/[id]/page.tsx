@@ -20,6 +20,7 @@ import {
   Star,
   AlertCircle
 } from 'lucide-react'
+import { MarketplaceDetailSkeleton } from '@/components/LoadingSkeleton'
 
 interface TestWithDetails extends Test {
   questions?: TestQuestion[]
@@ -237,9 +238,12 @@ export default function ProjectDetail({ params }: { params: Promise<{ id: string
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
+      <>
+        <Navbar />
+        <div className="min-h-screen pt-20 pb-12 px-4">
+          <MarketplaceDetailSkeleton />
+        </div>
+      </>
     )
   }
 

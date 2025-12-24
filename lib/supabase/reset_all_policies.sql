@@ -556,3 +556,4 @@ SELECT 'Admin: Full access to all tables' as admin_access;
 SELECT 'Founder: Access to own tests, test-related tables, and can view tester profiles' as founder_access;
 SELECT 'Tester: Access to own responses, test participation, and own profile' as tester_access;
 
+

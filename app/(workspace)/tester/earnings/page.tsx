@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Transaction, TestResponse } from '@/lib/types/database.types'
+import { EarningsSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 import {
   ArrowLeft,
@@ -132,11 +133,7 @@ export default function TesterEarnings() {
   }
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <EarningsSkeleton />
   }
 
   const monthChange = stats.lastMonth > 0 

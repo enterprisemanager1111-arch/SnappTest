@@ -199,7 +199,7 @@ export default function TesterOnboarding() {
                   <select
                     value={ageRange}
                     onChange={(e) => setAgeRange(e.target.value as AgeRange)}
-                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                    className="modern-select w-full px-4 text-sm text-foreground"
                     required
                   >
                     <option value="18-24">18-24</option>
@@ -233,7 +233,7 @@ export default function TesterOnboarding() {
                     <select
                       value={locationCountry}
                       onChange={(e) => setLocationCountry(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                      className="modern-select w-full px-4 text-sm text-foreground"
                       required
                     >
                       {COUNTRIES.map(country => (

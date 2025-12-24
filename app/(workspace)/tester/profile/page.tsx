@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TesterProfile } from '@/lib/types/database.types'
 import { User, Shield, Camera, Save, Mail, Calendar, Tag, Award, MapPin, Smartphone } from 'lucide-react'
+import { ProfileSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
 type TabType = 'information' | 'security'
@@ -416,11 +417,7 @@ export default function TesterProfilePage() {
   }
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <ProfileSkeleton />
   }
 
   if (!user || profile?.role !== 'tester') {
@@ -574,7 +571,7 @@ export default function TesterProfilePage() {
                     <select
                       value={ageRange}
                       onChange={(e) => setAgeRange(e.target.value)}
-                      className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
+                      className="modern-select w-full px-4 text-sm text-foreground"
                     >
                       <option value="">Select age range</option>
                       <option value="18-24">18-24</option>
@@ -637,7 +634,7 @@ export default function TesterProfilePage() {
                     <select
                       value={primaryDevice}
                       onChange={(e) => setPrimaryDevice(e.target.value)}
-                      className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
+                      className="modern-select w-full px-4 text-sm text-foreground"
                     >
                       <option value="">Select device</option>
                       <option value="ios">iOS</option>
@@ -654,7 +651,7 @@ export default function TesterProfilePage() {
                     <select
                       value={payoutMethod}
                       onChange={(e) => setPayoutMethod(e.target.value)}
-                      className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-white"
+                      className="modern-select w-full px-4 text-sm text-foreground"
                     >
                       <option value="">Select payout method</option>
                       <option value="stripe">Stripe</option>

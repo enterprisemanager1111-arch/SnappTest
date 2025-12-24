@@ -18,6 +18,7 @@ import {
   AlertCircle,
   CheckCircle,
 } from 'lucide-react'
+import { SettingsSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
 interface PlatformSettings {
@@ -117,11 +118,7 @@ export default function AdminSettings() {
   }
 
   if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <SettingsSkeleton />
   }
 
   if (!user || profile?.role !== 'admin') {

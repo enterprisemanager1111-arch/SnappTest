@@ -21,6 +21,7 @@ import {
   X,
   Check,
 } from 'lucide-react'
+import { UsersTableSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
 export default function AdminUsers() {
@@ -179,11 +180,7 @@ export default function AdminUsers() {
   }
 
   if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <UsersTableSkeleton />
   }
 
   if (!user || profile?.role !== 'admin') {
@@ -275,7 +272,7 @@ export default function AdminUsers() {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="modern-select px-4 text-sm text-foreground"
               >
                 <option value="all">All Roles</option>
                 <option value="founder">Founders</option>
@@ -444,7 +441,7 @@ export default function AdminUsers() {
                     onChange={(e) =>
                       setEditForm({ ...editForm, role: e.target.value as UserRole })
                     }
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="modern-select w-full px-4 text-sm text-foreground"
                   >
                     <option value="founder">Founder</option>
                     <option value="tester">Tester</option>

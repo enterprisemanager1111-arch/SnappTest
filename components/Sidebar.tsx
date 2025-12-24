@@ -25,6 +25,9 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTheme } from '@/contexts/ThemeContext'
+import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { cn } from '@/lib/utils'
 
 interface SubNavItem {
   label: string
@@ -40,7 +43,7 @@ interface NavItem {
 }
 
 export function Sidebar() {
-  const { user, profile, signOut } = useAuth()
+  const { profile, signOut } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const pathname = usePathname()
   const router = useRouter()
@@ -51,9 +54,8 @@ export function Sidebar() {
     try {
       await signOut()
       router.push('/')
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error signing out:', error)
-      // Even if there's an error, redirect to home page
       router.push('/')
     }
   }
@@ -66,7 +68,6 @@ export function Sidebar() {
     )
   }
 
-  // Define navigation items based on user role
   const getNavItems = (): NavItem[] => {
     if (!profile) return []
 
@@ -185,16 +186,16 @@ export function Sidebar() {
   const SidebarContent = () => (
     <>
       {/* Logo */}
-      <div className="px-6 py-6 border-b border-gray-200 dark:border-gray-800">
+      <div className="px-6 py-5 border-b border-border">
         <Link href="/" className="flex items-center gap-3">
           <Image
             src="/logo.png"
             alt="SnappTest Logo"
-            width={40}
-            height={40}
+            width={32}
+            height={32}
             className="rounded-lg"
           />
-          <span className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+          <span className="text-lg font-semibold text-foreground">
             SnappTest
           </span>
         </Link>
@@ -212,38 +213,44 @@ export function Sidebar() {
               <li key={item.label}>
                 {hasSubItems ? (
                   <>
-                    {/* Parent item with subitems */}
                     {item.href ? (
-                      <div className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
-                          ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                        }`}>
-                        <Link
-                          href={item.href}
-                          onClick={() => setIsMobileOpen(false)}
-                          className="flex items-center gap-3 flex-1"
+                      <div className={cn(
+                        "flex items-center justify-between rounded-lg",
+                        isActive
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-muted-foreground hover:bg-accent'
+                      )}>
+                        <Button
+                          variant="ghost"
+                          asChild
+                          className={cn(
+                            "flex-1 justify-start gap-3 h-10 px-3",
+                            isActive && "text-primary hover:text-primary"
+                          )}
                         >
-                          {item.icon}
-                          <span>{item.label}</span>
-                        </Link>
-                        <button
-                          onClick={(e) => {
-                            e.preventDefault()
-                            toggleExpanded(item.label)
-                          }}
-                          className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded transition-colors"
+                          <Link href={item.href} onClick={() => setIsMobileOpen(false)}>
+                            {item.icon}
+                            <span>{item.label}</span>
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => toggleExpanded(item.label)}
+                          className="mr-1"
                         >
                           {isExpanded ? (
                             <ChevronDown className="w-4 h-4" />
                           ) : (
                             <ChevronRight className="w-4 h-4" />
                           )}
-                        </button>
+                        </Button>
                       </div>
                     ) : (
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={() => toggleExpanded(item.label)}
-                        className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                        className="w-full justify-between h-10 px-3"
                       >
                         <div className="flex items-center gap-3">
                           {item.icon}
@@ -254,27 +261,30 @@ export function Sidebar() {
                         ) : (
                           <ChevronRight className="w-4 h-4" />
                         )}
-                      </button>
+                      </Button>
                     )}
 
-                    {/* Subitems */}
                     {isExpanded && item.subItems && (
                       <ul className="mt-1 space-y-1 ml-4">
                         {item.subItems.map((subItem) => {
                           const isSubActive = pathname === subItem.href || pathname?.startsWith(subItem.href + '/')
                           return (
                             <li key={subItem.href}>
-                              <Link
-                                href={subItem.href}
-                                onClick={() => setIsMobileOpen(false)}
-                                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${isSubActive
-                                    ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-                                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
-                                  }`}
+                              <Button
+                                variant="ghost"
+                                asChild
+                                className={cn(
+                                  "w-full justify-start gap-3 h-9 px-3",
+                                  isSubActive
+                                    ? "bg-primary/10 text-primary"
+                                    : "text-muted-foreground"
+                                )}
                               >
-                                {subItem.icon}
-                                <span>{subItem.label}</span>
-                              </Link>
+                                <Link href={subItem.href} onClick={() => setIsMobileOpen(false)}>
+                                  {subItem.icon}
+                                  <span>{subItem.label}</span>
+                                </Link>
+                              </Button>
                             </li>
                           )
                         })}
@@ -282,18 +292,21 @@ export function Sidebar() {
                     )}
                   </>
                 ) : (
-                  /* Regular item without subitems */
-                  <Link
-                    href={item.href!}
-                    onClick={() => setIsMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
-                        ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                      }`}
+                  <Button
+                    variant="ghost"
+                    asChild
+                    className={cn(
+                      "w-full justify-start gap-3 h-10 px-3",
+                      isActive
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground"
+                    )}
                   >
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </Link>
+                    <Link href={item.href!} onClick={() => setIsMobileOpen(false)}>
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </Link>
+                  </Button>
                 )}
               </li>
             )
@@ -302,28 +315,28 @@ export function Sidebar() {
       </nav>
 
       {/* User Info */}
-      <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-800">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold">
-            {profile?.full_name?.charAt(0).toUpperCase() || 'U'}
-          </div>
+      <div className="px-4 py-4 border-t border-border">
+        <div className="flex items-center gap-3 mb-4">
+          <Avatar className="h-9 w-9">
+            <AvatarFallback className="bg-primary text-primary-foreground text-sm font-medium">
+              {profile?.full_name?.charAt(0).toUpperCase() || 'U'}
+            </AvatarFallback>
+          </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+            <p className="text-sm font-medium text-foreground truncate">
               {profile?.full_name || 'User'}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+            <p className="text-xs text-muted-foreground capitalize">
               {profile?.role}
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Bottom Actions */}
-      <div className="px-3 py-4 border-t border-gray-200 dark:border-gray-800 space-y-1">
         {/* Theme Toggle */}
-        <button
+        <Button
+          variant="ghost"
           onClick={toggleTheme}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          className="w-full justify-start gap-3 h-10 mb-1"
         >
           {theme === 'dark' ? (
             <>
@@ -336,16 +349,17 @@ export function Sidebar() {
               <span>Dark Mode</span>
             </>
           )}
-        </button>
+        </Button>
 
         {/* Sign Out */}
-        <button
+        <Button
+          variant="ghost"
           onClick={handleSignOut}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+          className="w-full justify-start gap-3 h-10 text-destructive hover:text-destructive hover:bg-destructive/10"
         >
           <LogOut className="w-5 h-5" />
           <span>Sign Out</span>
-        </button>
+        </Button>
       </div>
     </>
   )
@@ -353,16 +367,18 @@ export function Sidebar() {
   return (
     <>
       {/* Mobile Menu Button */}
-      <button
+      <Button
+        variant="outline"
+        size="icon"
         onClick={() => setIsMobileOpen(!isMobileOpen)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white dark:bg-gray-900 shadow-lg border border-gray-200 dark:border-gray-800"
+        className="lg:hidden fixed top-4 left-4 z-50"
       >
         {isMobileOpen ? (
-          <X className="w-6 h-6 text-gray-900 dark:text-white" />
+          <X className="w-5 h-5" />
         ) : (
-          <Menu className="w-6 h-6 text-gray-900 dark:text-white" />
+          <Menu className="w-5 h-5" />
         )}
-      </button>
+      </Button>
 
       {/* Mobile Overlay */}
       {isMobileOpen && (
@@ -374,15 +390,14 @@ export function Sidebar() {
 
       {/* Sidebar */}
       <aside
-        className={`
-          fixed top-0 left-0 z-40 h-screen w-64 
-          bg-white dark:bg-gray-900 
-          border-r border-gray-200 dark:border-gray-800
-          flex flex-col
-          transition-transform duration-300 ease-in-out
-          ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
-          lg:translate-x-0
-        `}
+        className={cn(
+          "fixed top-0 left-0 z-40 h-screen w-64",
+          "bg-card border-r border-border",
+          "flex flex-col",
+          "transition-transform duration-200",
+          isMobileOpen ? 'translate-x-0' : '-translate-x-full',
+          "lg:translate-x-0"
+        )}
       >
         <SidebarContent />
       </aside>

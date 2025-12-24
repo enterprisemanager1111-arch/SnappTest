@@ -630,7 +630,7 @@ export default function CreateTestPage() {
                       <select
                         value={question.question_type}
                         onChange={(e) => updateQuestion(index, 'question_type', e.target.value)}
-                        className="px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-900 dark:text-white"
+                        className="modern-select-sm px-3 text-sm text-foreground"
                       >
                         <option value="text">Text Response</option>
                         <option value="rating">Rating (1-5)</option>

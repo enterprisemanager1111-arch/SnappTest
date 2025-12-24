@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase/client'
 import { TestSubmission, Project } from '@/lib/types/database.types'
 import { SubmissionCard } from '@/components/SubmissionCard'
 import { EmptyState } from '@/components/EmptyState'
-import { LoadingSpinner } from '@/components/LoadingSkeleton'
+import { TestsListSkeleton } from '@/components/LoadingSkeleton'
 import Link from 'next/link'
 import { AlertCircle } from 'lucide-react'
 
@@ -58,11 +58,7 @@ export default function TesterTestsPage() {
   )
 
   if (loading) {
-    return (
-      <div className="w-full">
-        <LoadingSpinner />
-      </div>
-    )
+    return <TestsListSkeleton />
   }
 
   return (
@@ -79,7 +75,7 @@ export default function TesterTestsPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-900 dark:text-white"
+            className="modern-select px-4 text-sm text-foreground"
           >
             <option value="all">All Status</option>
             <option value="in_progress">In Progress</option>

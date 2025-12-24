@@ -32,6 +32,7 @@ import {
   TrendingUp,
   AlertCircle
 } from 'lucide-react'
+import { TestDetailsSkeleton } from '@/components/LoadingSkeleton'
 
 interface ResponseWithDetails extends TestResponse {
   response_answers?: ResponseAnswer[]
@@ -173,11 +174,7 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
   }
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <TestDetailsSkeleton />
   }
 
   if (!test) {

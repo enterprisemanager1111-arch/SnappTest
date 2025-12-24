@@ -21,6 +21,7 @@ import {
   Zap,
   Crown,
 } from 'lucide-react'
+import { SubscriptionSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
 interface PlanLimits {
@@ -313,11 +314,7 @@ export default function SubscriptionPlansPage() {
   }
 
   if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <SubscriptionSkeleton />
   }
 
   if (!user || profile?.role !== 'admin') {
@@ -628,7 +625,7 @@ export default function SubscriptionPlansPage() {
                           onChange={(e) =>
                             setFormData({ ...formData, currency: e.target.value })
                           }
-                          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="modern-select w-full px-4 text-sm text-foreground"
                         >
                           <option value="USD">USD</option>
                           <option value="EUR">EUR</option>
@@ -648,7 +645,7 @@ export default function SubscriptionPlansPage() {
                               billingInterval: e.target.value as 'month' | 'year',
                             })
                           }
-                          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="modern-select w-full px-4 text-sm text-foreground"
                         >
                           <option value="month">Monthly</option>
                           <option value="year">Yearly</option>

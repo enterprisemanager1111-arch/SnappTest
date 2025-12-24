@@ -4,9 +4,19 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTheme } from '@/contexts/ThemeContext'
-import { LogOut, User, Briefcase, TestTube, Moon, Sun, Menu, X, DollarSign, UserPlus, UserCircle } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { LogOut, User, Briefcase, TestTube, Moon, Sun, Menu, X, DollarSign, Shield } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 export function Navbar() {
   const { user, profile, signOut } = useAuth()
@@ -24,265 +34,262 @@ export function Navbar() {
 
   const closeMobileMenu = () => setMobileMenuOpen(false)
 
+  const handleSignOut = async () => {
+    try {
+      await signOut()
+      window.location.href = '/'
+    } catch (error) {
+      console.error('Error signing out:', error)
+      window.location.href = '/'
+    }
+  }
+
+  const getRoleBadgeVariant = (role: string) => {
+    switch (role) {
+      case 'founder': return 'founder'
+      case 'tester': return 'tester'
+      case 'admin': return 'admin'
+      default: return 'secondary'
+    }
+  }
+
+  const navLinks = [
+    { href: '/marketplace', label: 'Marketplace' },
+    { href: '/for-founders', label: 'For Founders' },
+    { href: '/for-testers', label: 'For Testers' },
+  ]
+
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 backdrop-blur-sm ${
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
         scrolled
-          ? 'glass shadow-sm'
-          : 'bg-transparent border-b border-transparent'
+          ? 'bg-background/95 backdrop-blur-sm border-b border-border shadow-sm'
+          : 'bg-transparent'
       }`}
     >
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 md:h-18 max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16">
+          {/* Logo and Nav Links */}
           <div className="flex items-center">
-            <Link href="/" className="flex items-center group">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="flex items-center"
-              >
-                <div className="relative h-8 md:h-10 w-40 md:w-48">
-                  <Image
-                    src="/logo-with-text.png"
-                    alt="SnappTest"
-                    fill
-                    className="object-contain object-left"
-                    priority
-                  />
-                </div>
-              </motion.div>
+            <Link href="/" className="flex items-center">
+              <div className="relative h-8 w-40">
+                <Image
+                  src="/logo-with-text.png"
+                  alt="SnappTest"
+                  fill
+                  className="object-contain object-left"
+                  priority
+                />
+              </div>
             </Link>
+            
+            {/* Desktop Navigation */}
             <div className="hidden lg:ml-8 lg:flex lg:space-x-1">
-              <Link
-                href="/marketplace"
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-              >
-                Marketplace
-              </Link>
-              <Link
-                href="/for-founders"
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-              >
-                For Founders
-              </Link>
-              <Link
-                href="/for-testers"
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-              >
-                For Testers
-              </Link>
-              <Link
-                href="/#how-it-works"
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-              >
-                How It Works
-              </Link>
+              {navLinks.map((link) => (
+                <Button key={link.href} variant="ghost" asChild>
+                  <Link href={link.href}>{link.label}</Link>
+                </Button>
+              ))}
+              
               {user && profile?.role === 'founder' && (
-                <Link
-                  href="/founder/dashboard"
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                >
-                  <Briefcase className="w-4 h-4" />
-                  Dashboard
-                </Link>
-              )}
-              {user && profile?.role === 'tester' && (
-                <>
-                  <Link
-                    href="/tester/dashboard"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                  >
-                    <TestTube className="w-4 h-4" />
+                <Button variant="ghost" asChild>
+                  <Link href="/founder/dashboard" className="gap-2">
+                    <Briefcase className="w-4 h-4" />
                     Dashboard
                   </Link>
-                  <Link
-                    href="/tester/earnings"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                  >
-                    <DollarSign className="w-4 h-4" />
-                    Earnings
-                  </Link>
+                </Button>
+              )}
+              
+              {user && profile?.role === 'tester' && (
+                <>
+                  <Button variant="ghost" asChild>
+                    <Link href="/tester/dashboard" className="gap-2">
+                      <TestTube className="w-4 h-4" />
+                      Dashboard
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" asChild>
+                    <Link href="/tester/earnings" className="gap-2">
+                      <DollarSign className="w-4 h-4" />
+                      Earnings
+                    </Link>
+                  </Button>
                 </>
+              )}
+
+              {user && profile?.role === 'admin' && (
+                <Button variant="ghost" asChild>
+                  <Link href="/admin/dashboard" className="gap-2">
+                    <Shield className="w-4 h-4" />
+                    Admin
+                  </Link>
+                </Button>
               )}
             </div>
           </div>
-          <div className="flex items-center gap-3">
+
+          {/* Right Side Actions */}
+          <div className="flex items-center gap-2">
             {/* Mobile menu button */}
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg bg-gray-100 dark:bg-gray-800/50 hover:bg-gray-200 dark:hover:bg-gray-700/50 transition-colors"
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? (
-                <X className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                <X className="w-5 h-5" />
               ) : (
-                <Menu className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                <Menu className="w-5 h-5" />
               )}
-            </button>
+            </Button>
 
             {/* Theme Toggle */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={toggleTheme}
-              className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800/50 hover:bg-gray-200 dark:hover:bg-gray-700/50 transition-colors"
               aria-label="Toggle theme"
             >
               {theme === 'light' ? (
-                <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                <Moon className="w-5 h-5" />
               ) : (
-                <Sun className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                <Sun className="w-5 h-5" />
               )}
-            </motion.button>
+            </Button>
 
             {user ? (
               <>
-                <div className="hidden sm:flex items-center gap-3">
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800/50">
-                    <User className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                      {profile?.full_name || user.email?.split('@')[0]}
-                    </span>
-                    {profile?.role && (
-                      <span className="px-2 py-0.5 text-xs font-semibold text-indigo-600 bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-400 rounded-full">
-                        {profile.role}
+                {/* User Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="hidden sm:flex gap-2 h-auto py-1.5">
+                      <Avatar className="h-7 w-7">
+                        <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
+                          {profile?.full_name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase() || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-sm font-medium hidden md:inline">
+                        {profile?.full_name || user.email?.split('@')[0]}
                       </span>
+                      {profile?.role && (
+                        <Badge variant={getRoleBadgeVariant(profile.role) as "founder" | "tester" | "admin" | "secondary"} className="capitalize">
+                          {profile.role}
+                        </Badge>
+                      )}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium">{profile?.full_name || 'User'}</p>
+                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {profile?.role === 'founder' && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/founder/profile" className="cursor-pointer">
+                          <User className="mr-2 h-4 w-4" />
+                          Profile
+                        </Link>
+                      </DropdownMenuItem>
                     )}
-                  </div>
-                </div>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={async () => {
-                    try {
-                      await signOut()
-                      window.location.href = '/'
-                    } catch (error) {
-                      console.error('Error signing out:', error)
-                      // Even if there's an error, redirect to home page
-                      window.location.href = '/'
-                    }
-                  }}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-lg shadow-md hover:shadow-lg transition-all"
+                    {profile?.role === 'tester' && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/tester/profile" className="cursor-pointer">
+                          <User className="mr-2 h-4 w-4" />
+                          Profile
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut} className="text-destructive cursor-pointer">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* Sign Out Button (mobile) */}
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={handleSignOut}
+                  className="sm:hidden"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span className="hidden sm:inline">Sign Out</span>
-                </motion.button>
+                </Button>
               </>
             ) : (
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/auth/signin"
-                  className="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  Sign In
-                </Link>
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" asChild className="hidden md:inline-flex">
+                  <Link href="/auth/signin">Sign In</Link>
+                </Button>
                 
-                <Link
-                  href="/auth/signin"
-                  className="block md:hidden text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  <UserCircle className="w-5 h-5" />
-                </Link>
-
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Link
-                    href="/auth/signup"
-                    className="hidden md:block px-4 py-2 text-sm font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-lg shadow-md hover:shadow-lg transition-all"
-                  >
-                    Get Started
-                  </Link>
-
-                  <Link
-                    href="/auth/signup"
-                    className="block md:hidden px-4 py-2 text-sm font-semibold text-white bg-gradient-primary hover:bg-gradient-primary-hover rounded-lg shadow-md hover:shadow-lg transition-all"
-                  >
-                    <UserPlus className="w-5 h-5" />
-                  </Link>
-                </motion.div>
+                <Button variant="default" asChild>
+                  <Link href="/auth/signup">Get Started</Link>
+                </Button>
               </div>
             )}
           </div>
         </div>
 
         {/* Mobile Menu */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="lg:hidden border-t border-gray-200 dark:border-gray-800"
-            >
-              <div className="px-4 py-4 space-y-2">
-                <Link
-                  href="/marketplace"
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-border py-4">
+            <div className="space-y-1">
+              {navLinks.map((link) => (
+                <Button
+                  key={link.href}
+                  variant="ghost"
+                  asChild
+                  className="w-full justify-start"
                   onClick={closeMobileMenu}
-                  className="block px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
                 >
-                  Marketplace
-                </Link>
-                <Link
-                  href="/for-founders"
-                  onClick={closeMobileMenu}
-                  className="block px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                >
-                  For Founders
-                </Link>
-                <Link
-                  href="/for-testers"
-                  onClick={closeMobileMenu}
-                  className="block px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                >
-                  For Testers
-                </Link>
-                <Link
-                  href="/#how-it-works"
-                  onClick={closeMobileMenu}
-                  className="block px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                >
-                  How It Works
-                </Link>
-                {user && profile?.role === 'founder' && (
-                  <Link
-                    href="/founder/dashboard"
-                    onClick={closeMobileMenu}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                  >
-                    <Briefcase className="w-4 h-4" />
+                  <Link href={link.href}>{link.label}</Link>
+                </Button>
+              ))}
+              
+              {user && profile?.role === 'founder' && (
+                <Button variant="ghost" asChild className="w-full justify-start" onClick={closeMobileMenu}>
+                  <Link href="/founder/dashboard">
+                    <Briefcase className="w-4 h-4 mr-2" />
                     Dashboard
                   </Link>
-                )}
-                {user && profile?.role === 'tester' && (
-                  <>
-                    <Link
-                      href="/tester/dashboard"
-                      onClick={closeMobileMenu}
-                      className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                    >
-                      <TestTube className="w-4 h-4" />
+                </Button>
+              )}
+              
+              {user && profile?.role === 'tester' && (
+                <>
+                  <Button variant="ghost" asChild className="w-full justify-start" onClick={closeMobileMenu}>
+                    <Link href="/tester/dashboard">
+                      <TestTube className="w-4 h-4 mr-2" />
                       Dashboard
                     </Link>
-                    <Link
-                      href="/tester/earnings"
-                      onClick={closeMobileMenu}
-                      className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800/50 transition-all"
-                    >
-                      <DollarSign className="w-4 h-4" />
+                  </Button>
+                  <Button variant="ghost" asChild className="w-full justify-start" onClick={closeMobileMenu}>
+                    <Link href="/tester/earnings">
+                      <DollarSign className="w-4 h-4 mr-2" />
                       Earnings
                     </Link>
-                  </>
-                )}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                  </Button>
+                </>
+              )}
+
+              {user && profile?.role === 'admin' && (
+                <Button variant="ghost" asChild className="w-full justify-start" onClick={closeMobileMenu}>
+                  <Link href="/admin/dashboard">
+                    <Shield className="w-4 h-4 mr-2" />
+                    Admin Dashboard
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
-    </motion.nav>
+    </nav>
   )
 }
-

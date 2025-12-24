@@ -26,6 +26,7 @@ import {
   User,
   RefreshCw,
 } from 'lucide-react'
+import { TransactionsSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
 interface TransactionWithUser extends Transaction {
@@ -209,11 +210,7 @@ export default function AdminTransactions() {
   }
 
   if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <TransactionsSkeleton />
   }
 
   if (!user || profile?.role !== 'admin') {
@@ -348,7 +345,7 @@ export default function AdminTransactions() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value as any)}
-                className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="modern-select px-4 text-sm text-foreground"
               >
                 <option value="all">All Types</option>
                 <option value="test_payment">Test Payment</option>
@@ -363,7 +360,7 @@ export default function AdminTransactions() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="modern-select px-4 text-sm text-foreground"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>

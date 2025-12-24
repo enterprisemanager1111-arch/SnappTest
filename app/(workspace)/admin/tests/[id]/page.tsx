@@ -34,6 +34,7 @@ import {
   AlertCircle,
   Trash2
 } from 'lucide-react'
+import { TestDetailsSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
 interface ResponseWithDetails extends TestResponse {
@@ -229,11 +230,7 @@ export default function AdminTestDetail({ params }: { params: Promise<{ id: stri
   }
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-      </div>
-    )
+    return <TestDetailsSkeleton />
   }
 
   if (!test) {
@@ -359,7 +356,7 @@ export default function AdminTestDetail({ params }: { params: Promise<{ id: stri
                         <select
                           value={editedTest.status || ''}
                           onChange={(e) => setEditedTest({ ...editedTest, status: e.target.value as any })}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                          className="modern-select w-full px-4 text-sm text-foreground"
                         >
                           <option value="draft">Draft</option>
                           <option value="active">Active</option>

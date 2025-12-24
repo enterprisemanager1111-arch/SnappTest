@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { Sidebar } from '@/components/Sidebar'
+import { LayoutSkeleton } from '@/components/LoadingSkeleton'
 
 export default function WorkspaceLayout({
   children,
@@ -21,8 +22,13 @@ export default function WorkspaceLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+        <Sidebar />
+        <main className="lg:ml-64 min-h-screen">
+          <div className="pt-16 lg:pt-8 p-4 lg:p-8">
+            <LayoutSkeleton />
+          </div>
+        </main>
       </div>
     )
   }

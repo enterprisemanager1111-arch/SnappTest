@@ -906,15 +906,15 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
                     className="p-6 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer group"
                     onClick={() => setSelectedResponse(response)}
                   >
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4">
+                    <div className="flex items-start justify-between gap-6">
+                      <div className="flex items-start gap-4 flex-1 min-w-0">
                         {/* Avatar */}
                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
                           {response.tester?.profiles?.full_name?.[0]?.toUpperCase() || 'T'}
                         </div>
                         
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <span className="font-medium text-gray-900 dark:text-white">
                               {response.tester?.profiles?.full_name || 'Anonymous Tester'}
                             </span>
@@ -927,18 +927,6 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
                                 {response.response_messages.length}
                               </span>
                             )}
-                            {/* Chat Button */}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setChatOnlyResponse(response)
-                              }}
-                              className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
-                              title="Open chat"
-                            >
-                              <MessageCircle className="w-3 h-3" />
-                              Chat
-                            </button>
                           </div>
                           
                           <div className="text-sm text-gray-500 dark:text-gray-400 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -975,7 +963,21 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
                         </div>
                       </div>
                       
-                      <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors flex-shrink-0" />
+                      {/* Chat Button - Separated and Larger */}
+                      <div className="flex items-center gap-3 flex-shrink-0">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setChatOnlyResponse(response)
+                          }}
+                          className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl hover:from-indigo-600 hover:to-purple-700 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-200 hover:scale-105"
+                          title="Open chat"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          Chat
+                        </button>
+                        <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-indigo-600 transition-colors" />
+                      </div>
                     </div>
                   </div>
                 ))

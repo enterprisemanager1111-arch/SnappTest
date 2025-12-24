@@ -22,6 +22,7 @@ import {
   ChevronDown,
   ChevronRight,
   Settings,
+  MessageCircle,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -92,6 +93,11 @@ export function Sidebar() {
             ]
           },
           {
+            label: 'Messages',
+            href: '/founder/messages',
+            icon: <MessageCircle className="w-5 h-5" />
+          },
+          {
             label: 'Analytics',
             href: '/founder/analytics',
             icon: <BarChart3 className="w-5 h-5" />
@@ -124,6 +130,11 @@ export function Sidebar() {
             label: 'My Tests',
             href: '/tester/tests',
             icon: <TestTube className="w-5 h-5" />
+          },
+          {
+            label: 'Messages',
+            href: '/tester/messages',
+            icon: <MessageCircle className="w-5 h-5" />
           },
           {
             label: 'Earnings',

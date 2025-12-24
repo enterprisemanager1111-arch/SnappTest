@@ -72,16 +72,22 @@ export async function POST(request: NextRequest) {
     }
 
     // Update tester stats - increment approved count
-    const { data: testerData } = await supabaseAdmin
+    const { data: testerData, error: testerFetchError } = await supabaseAdmin
       .from('tester_profiles')
-      .select('total_tests_approved')
+      .select('total_tests_approved, total_tests_completed')
       .eq('id', response.tester_id)
       .single()
     
     if (testerData) {
+      const newApproved = (testerData.total_tests_approved || 0) + 1
+      const newCompleted = (testerData.total_tests_completed || 0) + 1
+      
       await supabaseAdmin
         .from('tester_profiles')
-        .update({ total_tests_approved: (testerData.total_tests_approved || 0) + 1 })
+        .update({ 
+          total_tests_approved: newApproved,
+          total_tests_completed: newCompleted 
+        })
         .eq('id', response.tester_id)
     }
 

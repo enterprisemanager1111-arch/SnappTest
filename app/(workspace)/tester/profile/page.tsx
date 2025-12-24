@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase/client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TesterProfile } from '@/lib/types/database.types'
-import { User, Shield, Camera, Save, Mail, Calendar, Tag, Award, MapPin, Smartphone } from 'lucide-react'
+import { User, Shield, Camera, Save, Mail, Calendar, Tag, Award, MapPin, Smartphone, Globe, Lock, Copy, ExternalLink } from 'lucide-react'
 import { ProfileSkeleton } from '@/components/LoadingSkeleton'
 import toast from 'react-hot-toast'
 
@@ -29,7 +29,9 @@ export default function TesterProfilePage() {
   const [primaryDevice, setPrimaryDevice] = useState('')
   const [payoutMethod, setPayoutMethod] = useState('')
   const [payoutEmail, setPayoutEmail] = useState('')
+  const [isPublic, setIsPublic] = useState(true)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [updatingPrivacy, setUpdatingPrivacy] = useState(false)
 
   // Security form state
   const [newPassword, setNewPassword] = useState('')
@@ -88,6 +90,7 @@ export default function TesterProfilePage() {
         setFullName(profile.full_name || '')
         setEmail(profile.email || '')
         setAvatarUrl(profile.avatar_url || '')
+        setIsPublic(profile.is_public ?? true)
       }
       if (data) {
         setAgeRange(data.age_range || '')
@@ -114,6 +117,7 @@ export default function TesterProfilePage() {
         .update({
           full_name: fullName,
           avatar_url: avatarUrl,
+          is_public: isPublic,
         })
         .eq('id', user?.id)
 
@@ -130,6 +134,7 @@ export default function TesterProfilePage() {
           primary_device: primaryDevice || null,
           payout_method: payoutMethod || null,
           payout_email: payoutEmail || null,
+          is_public: isPublic,
         })
         .eq('id', user?.id)
 
@@ -143,6 +148,42 @@ export default function TesterProfilePage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleTogglePrivacy = async () => {
+    setUpdatingPrivacy(true)
+    try {
+      const newValue = !isPublic
+      
+      // Update both profiles and tester_profiles tables
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ is_public: newValue })
+        .eq('id', user?.id)
+
+      if (profileError) throw profileError
+
+      const { error: testerError } = await supabase
+        .from('tester_profiles')
+        .update({ is_public: newValue })
+        .eq('id', user?.id)
+
+      if (testerError) throw testerError
+
+      setIsPublic(newValue)
+      await refreshProfile()
+      toast.success(newValue ? 'Profile is now public' : 'Profile is now private')
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to update privacy setting')
+    } finally {
+      setUpdatingPrivacy(false)
+    }
+  }
+
+  const copyProfileLink = () => {
+    const profileUrl = `${window.location.origin}/profile/${user?.id}`
+    navigator.clipboard.writeText(profileUrl)
+    toast.success('Profile link copied to clipboard!')
   }
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
@@ -476,6 +517,69 @@ export default function TesterProfilePage() {
       {/* Information Tab */}
       {activeTab === 'information' && (
         <div className="space-y-6">
+          {/* Privacy Settings Card */}
+          <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md border border-gray-200 dark:border-gray-800 p-6">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              {isPublic ? <Globe className="w-5 h-5 text-green-500" /> : <Lock className="w-5 h-5 text-orange-500" />}
+              Profile Visibility
+            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex-1">
+                <p className="text-gray-700 dark:text-gray-300">
+                  {isPublic 
+                    ? 'Your profile is public and can be viewed by anyone with the link. Publishers can see your profile even without the link if they send you a proposal.'
+                    : 'Your profile is private. Only publishers who have sent you a proposal can view your profile.'}
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <code className="text-sm bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-lg text-gray-600 dark:text-gray-400 truncate max-w-xs">
+                    {typeof window !== 'undefined' ? `${window.location.origin}/profile/${user?.id}` : ''}
+                  </code>
+                  <button
+                    onClick={copyProfileLink}
+                    className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                    title="Copy link"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </button>
+                  {isPublic && (
+                    <a
+                      href={`/profile/${user?.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                      title="View profile"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={handleTogglePrivacy}
+                disabled={updatingPrivacy}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
+                  isPublic
+                    ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 hover:bg-orange-200 dark:hover:bg-orange-900/50'
+                    : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50'
+                } disabled:opacity-50`}
+              >
+                {updatingPrivacy ? (
+                  <>Loading...</>
+                ) : isPublic ? (
+                  <>
+                    <Lock className="w-4 h-4" />
+                    Make Private
+                  </>
+                ) : (
+                  <>
+                    <Globe className="w-4 h-4" />
+                    Make Public
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
           {/* Statistics Card */}
           <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md border border-gray-200 dark:border-gray-800 p-6">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">

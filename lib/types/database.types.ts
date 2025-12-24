@@ -43,6 +43,9 @@ export interface Profile {
   role: UserRole
   avatar_url: string | null
   
+  // Privacy setting
+  is_public: boolean
+  
   // Subscription info (for founders)
   subscription_tier: SubscriptionTier | null
   subscription_status: SubscriptionStatus | null
@@ -82,6 +85,9 @@ export interface TesterProfile {
   // Availability
   is_available: boolean
   last_active_at: string
+  
+  // Privacy setting
+  is_public: boolean
   
   // Payout info
   payout_method: PayoutMethod | null

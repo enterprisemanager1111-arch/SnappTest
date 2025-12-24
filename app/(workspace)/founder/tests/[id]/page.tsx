@@ -112,6 +112,9 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
   const [showRevisionModal, setShowRevisionModal] = useState(false)
   const [revisionNotes, setRevisionNotes] = useState('')
   const [requestingRevision, setRequestingRevision] = useState(false)
+  
+  // Chat-only panel state
+  const [chatOnlyResponse, setChatOnlyResponse] = useState<ResponseWithDetails | null>(null)
 
   useEffect(() => {
     // Unwrap the params promise
@@ -215,6 +218,12 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
       if (selectedResponse) {
         const updated = data.test_responses?.find((r: ResponseWithDetails) => r.id === selectedResponse.id)
         if (updated) setSelectedResponse(updated)
+      }
+      
+      // Update chat-only response if we have one open
+      if (chatOnlyResponse) {
+        const updated = data.test_responses?.find((r: ResponseWithDetails) => r.id === chatOnlyResponse.id)
+        if (updated) setChatOnlyResponse(updated)
       }
       
       // Update offer amount default when test loads
@@ -918,6 +927,18 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
                                 {response.response_messages.length}
                               </span>
                             )}
+                            {/* Chat Button */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setChatOnlyResponse(response)
+                              }}
+                              className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
+                              title="Open chat"
+                            >
+                              <MessageCircle className="w-3 h-3" />
+                              Chat
+                            </button>
                           </div>
                           
                           <div className="text-sm text-gray-500 dark:text-gray-400 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -1775,6 +1796,155 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
         </div>
       )}
 
+      {/* Chat-Only Side Panel */}
+      {chatOnlyResponse && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          {/* Backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+            onClick={() => setChatOnlyResponse(null)}
+          />
+          
+          {/* Panel */}
+          <div className="absolute inset-y-0 right-0 w-full max-w-md bg-white dark:bg-gray-900 shadow-2xl flex flex-col animate-slide-in-right">
+            {/* Panel Header */}
+            <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center overflow-hidden">
+                  <span className="text-lg font-semibold">
+                    {chatOnlyResponse.tester?.profiles?.full_name?.[0]?.toUpperCase() || 'T'}
+                  </span>
+                </div>
+                <div>
+                  <h2 className="font-semibold">
+                    {chatOnlyResponse.tester?.profiles?.full_name || 'Anonymous Tester'}
+                  </h2>
+                  <p className="text-sm text-white/70">Tester</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {/* View Full Response Button */}
+                <button
+                  onClick={() => {
+                    setChatOnlyResponse(null)
+                    setSelectedResponse(chatOnlyResponse)
+                  }}
+                  className="p-2 hover:bg-white/20 rounded-lg transition-colors text-sm flex items-center gap-1"
+                  title="View full response"
+                >
+                  <FileText className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setChatOnlyResponse(null)}
+                  className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Response Quick Info */}
+            <div className="px-6 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-3">
+                  <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(chatOnlyResponse.status)}`}>
+                    {chatOnlyResponse.status === 'submitted' ? 'Pending Review' : chatOnlyResponse.status}
+                  </span>
+                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5" />
+                    {new Date(chatOnlyResponse.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+                <button
+                  onClick={() => {
+                    setChatOnlyResponse(null)
+                    setSelectedResponse(chatOnlyResponse)
+                  }}
+                  className="text-indigo-600 dark:text-indigo-400 hover:underline text-xs font-medium"
+                >
+                  View Full Response →
+                </button>
+              </div>
+            </div>
+
+            {/* Chat Content - Full Height */}
+            <div className="flex-1 flex flex-col overflow-hidden">
+              {user && (
+                <div className="flex-1 flex flex-col">
+                  {/* Messages Container */}
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-gray-950">
+                    {!chatOnlyResponse.response_messages || chatOnlyResponse.response_messages.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-gray-400">
+                        <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center mb-4">
+                          <MessageCircle className="w-8 h-8 opacity-50" />
+                        </div>
+                        <p className="text-center">No messages yet</p>
+                        <p className="text-sm text-center mt-1 opacity-70">
+                          Start a conversation with {chatOnlyResponse.tester?.profiles?.full_name || 'the tester'}!
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        {chatOnlyResponse.response_messages.map((message, index) => {
+                          const isCurrentUser = message.sender_role === 'founder'
+                          const showDate = index === 0 || 
+                            new Date(message.created_at).toDateString() !== 
+                            new Date(chatOnlyResponse.response_messages![index - 1].created_at).toDateString()
+
+                          return (
+                            <div key={message.id}>
+                              {showDate && (
+                                <div className="flex items-center justify-center my-4">
+                                  <span className="px-3 py-1 bg-gray-200 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-xs rounded-full">
+                                    {new Date(message.created_at).toLocaleDateString(undefined, {
+                                      weekday: 'short',
+                                      month: 'short',
+                                      day: 'numeric'
+                                    })}
+                                  </span>
+                                </div>
+                              )}
+                              <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}>
+                                <div
+                                  className={`max-w-[80%] px-4 py-2.5 rounded-2xl ${
+                                    isCurrentUser
+                                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-br-md'
+                                      : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-bl-md shadow-sm border border-gray-100 dark:border-gray-700'
+                                  }`}
+                                >
+                                  <p className="text-sm whitespace-pre-wrap break-words">{message.message_text}</p>
+                                  <p className={`text-xs mt-1 ${
+                                    isCurrentUser ? 'text-white/60' : 'text-gray-400'
+                                  }`}>
+                                    {new Date(message.created_at).toLocaleTimeString([], { 
+                                      hour: '2-digit', 
+                                      minute: '2-digit' 
+                                    })}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </>
+                    )}
+                  </div>
+
+                  {/* Message Input */}
+                  <ChatInput
+                    responseId={chatOnlyResponse.id}
+                    currentUserId={user.id}
+                    onMessageSent={() => {
+                      fetchTestDetails()
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Add animation styles */}
       <style jsx global>{`
         @keyframes slide-in-right {
@@ -1789,6 +1959,92 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
           animation: slide-in-right 0.3s ease-out;
         }
       `}</style>
+    </div>
+  )
+}
+
+// Separate ChatInput component for the chat-only panel
+function ChatInput({
+  responseId,
+  currentUserId,
+  onMessageSent
+}: {
+  responseId: string
+  currentUserId: string
+  onMessageSent: () => void
+}) {
+  const [newMessage, setNewMessage] = useState('')
+  const [sendingMessage, setSendingMessage] = useState(false)
+
+  const sendMessage = async () => {
+    if (!newMessage.trim() || !responseId || !currentUserId) return
+    
+    setSendingMessage(true)
+    try {
+      const { error } = await supabase
+        .from('response_messages')
+        .insert({
+          response_id: responseId,
+          sender_id: currentUserId,
+          sender_role: 'founder',
+          message_text: newMessage.trim()
+        })
+
+      if (error) throw error
+      
+      setNewMessage('')
+      onMessageSent()
+    } catch (error: any) {
+      console.error('Error sending message:', error)
+      toast.error(error.message || 'Failed to send message')
+    } finally {
+      setSendingMessage(false)
+    }
+  }
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage()
+    }
+  }
+
+  return (
+    <div className="p-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+      <div className="flex gap-3 items-end">
+        <div className="flex-1 relative">
+          <textarea
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            onKeyDown={handleKeyPress}
+            placeholder="Type a message to the tester..."
+            rows={1}
+            className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border-0 rounded-2xl text-gray-900 dark:text-white placeholder-gray-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none max-h-32"
+            style={{ minHeight: '48px' }}
+            onInput={(e) => {
+              const target = e.target as HTMLTextAreaElement
+              target.style.height = 'auto'
+              target.style.height = Math.min(target.scrollHeight, 128) + 'px'
+            }}
+          />
+        </div>
+        <button
+          onClick={sendMessage}
+          disabled={!newMessage.trim() || sendingMessage}
+          className="flex-shrink-0 p-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+        >
+          {sendingMessage ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+          )}
+        </button>
+      </div>
+      <p className="text-xs text-gray-400 mt-2 text-center">
+        Press Enter to send, Shift+Enter for new line
+      </p>
     </div>
   )
 }

@@ -210,6 +210,20 @@ export interface ResponseVideo {
   created_at: string
 }
 
+export interface ResponseMessage {
+  id: string
+  response_id: string
+  
+  sender_id: string
+  sender_role: 'founder' | 'tester'
+  message_text: string
+  
+  is_read: boolean
+  read_at: string | null
+  
+  created_at: string
+}
+
 export interface AISummary {
   id: string
   test_id: string
@@ -319,6 +333,11 @@ export interface Database {
         Insert: Omit<ResponseVideo, 'id' | 'created_at'>
         Update: Partial<Omit<ResponseVideo, 'id' | 'response_id' | 'created_at'>>
       }
+      response_messages: {
+        Row: ResponseMessage
+        Insert: Omit<ResponseMessage, 'id' | 'is_read' | 'read_at' | 'created_at'>
+        Update: Partial<Omit<ResponseMessage, 'id' | 'response_id' | 'sender_id' | 'sender_role' | 'created_at'>>
+      }
       ai_summaries: {
         Row: AISummary
         Insert: Omit<AISummary, 'id' | 'created_at'>
@@ -365,6 +384,7 @@ export interface ResponseWithDetails extends TestResponse {
   tester?: TesterProfile & Profile
   answers?: ResponseAnswer[]
   videos?: ResponseVideo[]
+  messages?: ResponseMessage[]
   test?: Test
 }
 

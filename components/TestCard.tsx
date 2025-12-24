@@ -186,7 +186,7 @@ export function TestCard({ test, viewUrl, index = 0 }: TestCardProps) {
               </Badge>
               
               <Badge variant={testTypeConfig.variant}>
-                <TestTypeIcon className="w-3.5 h-3.5" />
+                <TestTypeIcon className="w-3.5 h-3.5 mr-1" />
                 {testTypeConfig.label}
               </Badge>
             </div>

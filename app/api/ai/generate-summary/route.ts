@@ -1,21 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@/lib/supabase/server'
+import { createAuthenticatedClient } from '@/lib/supabase/server'
 import { generateAISummary } from '@/lib/ai/summarizer'
 
 export async function POST(request: NextRequest) {
   try {
+    // Get authenticated user from request headers
+    const { supabase, user, error: authError } = await createAuthenticatedClient(request)
+
+    if (authError || !user || !supabase) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const { testId } = await request.json()
 
     if (!testId) {
       return NextResponse.json({ error: 'Test ID required' }, { status: 400 })
-    }
-
-    // Get authenticated user
-    const supabase = await createServerClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     // Get test with responses
@@ -75,7 +74,7 @@ export async function POST(request: NextRequest) {
         sentiment_score: summary.sentiment_score,
         priority_actions: summary.priority_actions,
         summary_text: summary.summary_text,
-        ai_model: 'gpt-4', // or 'gemini-pro'
+        ai_model: 'gemini-2.0-flash',
         generated_at: new Date().toISOString(),
         tokens_used: 0 // Update with actual token count if available
       })

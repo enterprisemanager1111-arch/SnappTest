@@ -25,24 +25,28 @@ const paddingStyles: Record<CardPadding, string> = {
   none: "p-0",
 }
 
-const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, variant = "default", asChild = false, padding = "default", ...props }, ref) => {
-    const Comp = asChild ? Slot : "div"
-    return (
-      <Comp
-        ref={ref}
-        data-slot="card"
-        className={cn(
-          "rounded-xl border border-border shadow-sm relative",
-          variantStyles[variant],
-          paddingStyles[padding],
-          className
-        )}
-        {...props}
-      />
-    )
-  }
-)
+const Card = React.forwardRef<HTMLDivElement, CardProps>(({ 
+  className, 
+  variant = "default", 
+  asChild = false, 
+  padding = "default", 
+  ...props 
+}, ref) => {
+  const Comp = asChild ? Slot : "div"
+  return (
+    <Comp
+      ref={ref}
+      data-slot="card"
+      className={cn(
+        "rounded-xl border border-border shadow-sm relative",
+        variantStyles[variant],
+        paddingStyles[padding],
+        className
+      )}
+      {...props}
+    />
+  )
+})
 Card.displayName = "Card"
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -96,3 +100,4 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent }
+export type { CardProps }

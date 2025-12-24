@@ -137,6 +137,34 @@ export async function POST(request: NextRequest) {
         break
       }
 
+      // Stripe Connect events
+      case 'account.updated': {
+        const account = event.data.object as Stripe.Account
+        await handleAccountUpdated(account)
+        break
+      }
+
+      case 'transfer.created': {
+        const transfer = event.data.object as Stripe.Transfer
+        console.log(`Transfer created: ${transfer.id} - $${transfer.amount / 100} to ${transfer.destination}`)
+        break
+      }
+
+      case 'transfer.reversed': {
+        const transfer = event.data.object as Stripe.Transfer
+        await handleTransferFailed(transfer)
+        break
+      }
+
+      case 'transfer.updated': {
+        const transfer = event.data.object as Stripe.Transfer
+        // Check if transfer was reversed or had issues
+        if (transfer.reversed) {
+          await handleTransferFailed(transfer)
+        }
+        break
+      }
+
       default:
         console.log(`Unhandled event type: ${event.type}`)
     }
@@ -606,4 +634,74 @@ async function handlePaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent)
   // This handles successful one-time payments that weren't part of checkout
   // Most logic is handled in checkout.session.completed
   console.log('Payment succeeded:', paymentIntent.id)
+}
+
+async function handleAccountUpdated(account: Stripe.Account) {
+  const userId = account.metadata?.supabase_user_id
+
+  if (!userId) {
+    // Try to find user by account ID
+    const { data: testerProfile } = await supabaseAdmin
+      .from('tester_profiles')
+      .select('id')
+      .eq('stripe_connect_id', account.id)
+      .single()
+
+    if (!testerProfile) {
+      console.log(`No user found for Connect account ${account.id}`)
+      return
+    }
+
+    // Update the account status
+    const isComplete = account.charges_enabled && account.payouts_enabled
+    await supabaseAdmin
+      .from('tester_profiles')
+      .update({
+        stripe_connect_status: isComplete ? 'active' : 'pending',
+      })
+      .eq('id', testerProfile.id)
+
+    console.log(`Connect account ${account.id} updated for user ${testerProfile.id}: ${isComplete ? 'active' : 'pending'}`)
+    return
+  }
+
+  // Update the account status for the user
+  const isComplete = account.charges_enabled && account.payouts_enabled
+  await supabaseAdmin
+    .from('tester_profiles')
+    .update({
+      stripe_connect_status: isComplete ? 'active' : 'pending',
+    })
+    .eq('id', userId)
+
+  console.log(`Connect account ${account.id} updated for user ${userId}: ${isComplete ? 'active' : 'pending'}`)
+}
+
+async function handleTransferFailed(transfer: Stripe.Transfer) {
+  const responseId = transfer.metadata?.response_id
+
+  if (!responseId) {
+    console.log('Transfer failed without response ID:', transfer.id)
+    return
+  }
+
+  // Update the response payout status to failed
+  await supabaseAdmin
+    .from('test_responses')
+    .update({ payout_status: 'failed' })
+    .eq('id', responseId)
+
+  // Update the transaction record
+  await supabaseAdmin
+    .from('transactions')
+    .update({
+      status: 'failed',
+      metadata: {
+        transfer_id: transfer.id,
+        failure_reason: 'Transfer failed',
+      },
+    })
+    .eq('stripe_transfer_id', transfer.id)
+
+  console.log(`Transfer ${transfer.id} failed for response ${responseId}`)
 }

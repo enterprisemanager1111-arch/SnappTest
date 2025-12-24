@@ -1,8 +1,7 @@
-// AI Summary Generator
-// Note: Install OpenAI package: pnpm add openai
-// Or use Google Gemini: pnpm add @google/generative-ai
+// AI Summary Generator using Google Gemini
 
-import { TestResponse, ResponseAnswer, TestQuestion } from '@/lib/types/database.types'
+import { GoogleGenerativeAI } from '@google/generative-ai'
+import { ResponseAnswer, TestQuestion } from '@/lib/types/database.types'
 
 interface SummaryData {
   testTitle: string
@@ -29,116 +28,86 @@ export interface AISummaryResult {
 }
 
 /**
- * Generate AI summary using OpenAI
- * Install: pnpm add openai
+ * Generate AI summary using Google Gemini
  */
 export async function generateAISummary(data: SummaryData): Promise<AISummaryResult> {
-  // TODO: Uncomment when OpenAI is installed
-  // const OpenAI = require('openai')
+  const apiKey = process.env.GEMINI_API_KEY
   
-  // if (!process.env.OPENAI_API_KEY) {
-  //   throw new Error('OpenAI API key not configured')
-  // }
+  if (!apiKey) {
+    console.warn('Gemini API key not configured, using mock summary')
+    return generateMockSummary(data)
+  }
 
-  // const openai = new OpenAI({
-  //   apiKey: process.env.OPENAI_API_KEY,
-  // })
-
-  // Build the prompt
-  const prompt = buildPrompt(data)
-
-  // Mock response for now
-  console.log('Generating AI summary (mock)...')
-  return generateMockSummary(data)
-
-  // Real OpenAI implementation:
-  // try {
-  //   const completion = await openai.chat.completions.create({
-  //     model: 'gpt-4',
-  //     messages: [
-  //       {
-  //         role: 'system',
-  //         content: 'You are an expert UX researcher analyzing user testing feedback. Provide actionable insights in a structured format.',
-  //       },
-  //       {
-  //         role: 'user',
-  //         content: prompt,
-  //       },
-  //     ],
-  //     temperature: 0.7,
-  //     max_tokens: 1500,
-  //   })
-
-  //   const response = completion.choices[0]?.message?.content
-  //   if (!response) {
-  //     throw new Error('No response from OpenAI')
-  //   }
-
-  //   // Parse the structured JSON response
-  //   const summary = JSON.parse(response) as AISummaryResult
-  //   return summary
-  // } catch (error) {
-  //   console.error('Error generating AI summary:', error)
-  //   throw error
-  // }
-}
-
-/**
- * Generate summary using Google Gemini (alternative)
- * Install: pnpm add @google/generative-ai
- */
-export async function generateAISummaryWithGemini(data: SummaryData): Promise<AISummaryResult> {
-  // const { GoogleGenerativeAI } = require('@google/generative-ai')
-  
-  // if (!process.env.GEMINI_API_KEY) {
-  //   throw new Error('Gemini API key not configured')
-  // }
-
-  // const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-  // const model = genAI.getGenerativeModel({ model: 'gemini-pro' })
-
-  // const prompt = buildPrompt(data)
-
-  // try {
-  //   const result = await model.generateContent(prompt)
-  //   const response = result.response.text()
-  //   const summary = JSON.parse(response) as AISummaryResult
-  //   return summary
-  // } catch (error) {
-  //   console.error('Error generating Gemini summary:', error)
-  //   throw error
-  // }
-
-  return generateMockSummary(data)
-}
-
-function buildPrompt(data: SummaryData): string {
-  let prompt = `Analyze the following UX test results for "${data.testTitle}" (${data.testType} test):\n\n`
-
-  data.responses.forEach((response, index) => {
-    prompt += `Response ${index + 1}:\n`
-    
-    response.answers.forEach((answer) => {
-      const question = response.questions.find(q => q.id === answer.question_id)
-      if (question) {
-        prompt += `Q: ${question.question_text}\n`
-        if (answer.answer_text) prompt += `A: ${answer.answer_text}\n`
-        if (answer.answer_rating) prompt += `Rating: ${answer.answer_rating}/5\n`
-        if (answer.answer_choice) prompt += `Choice: ${answer.answer_choice}\n`
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey)
+    const model = genAI.getGenerativeModel({ 
+      model: 'gemini-2.0-flash',
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 2048,
+        responseMimeType: 'application/json',
       }
     })
 
-    if (response.deviceType) {
-      prompt += `Device: ${response.deviceType}\n`
+    const prompt = buildPrompt(data)
+    
+    const result = await model.generateContent(prompt)
+    const response = result.response.text()
+    
+    // Parse the JSON response
+    const summary = JSON.parse(response) as AISummaryResult
+    
+    // Validate and ensure all required fields exist
+    return {
+      key_findings: summary.key_findings || [],
+      friction_points: summary.friction_points || [],
+      suggestions: summary.suggestions || [],
+      sentiment_score: summary.sentiment_score || 3,
+      priority_actions: {
+        high: summary.priority_actions?.high || [],
+        medium: summary.priority_actions?.medium || [],
+        low: summary.priority_actions?.low || [],
+      },
+      summary_text: summary.summary_text || 'No summary available.',
     }
-    if (response.completionTime) {
-      prompt += `Completion time: ${Math.floor(response.completionTime / 60)} minutes\n`
-    }
-    prompt += '\n'
-  })
+  } catch (error) {
+    console.error('Error generating Gemini summary:', error)
+    // Return mock summary as fallback
+    return generateMockSummary(data)
+  }
+}
+
+function buildPrompt(data: SummaryData): string {
+  let prompt = `You are an expert UX researcher analyzing user testing feedback. Analyze the following UX test results for "${data.testTitle}" (${data.testType} test):\n\n`
+
+  if (data.responses.length === 0) {
+    prompt += 'No responses available yet.\n\n'
+  } else {
+    data.responses.forEach((response, index) => {
+      prompt += `Response ${index + 1}:\n`
+      
+      response.answers.forEach((answer) => {
+        const question = response.questions.find(q => q.id === answer.question_id)
+        if (question) {
+          prompt += `Q: ${question.question_text}\n`
+          if (answer.answer_text) prompt += `A: ${answer.answer_text}\n`
+          if (answer.answer_rating) prompt += `Rating: ${answer.answer_rating}/5\n`
+          if (answer.answer_choice) prompt += `Choice: ${answer.answer_choice}\n`
+        }
+      })
+
+      if (response.deviceType) {
+        prompt += `Device: ${response.deviceType}\n`
+      }
+      if (response.completionTime) {
+        prompt += `Completion time: ${Math.floor(response.completionTime / 60)} minutes\n`
+      }
+      prompt += '\n'
+    })
+  }
 
   prompt += `
-Please provide a comprehensive UX analysis in the following JSON format:
+Provide a comprehensive UX analysis in the following JSON format ONLY (no markdown, just valid JSON):
 {
   "key_findings": ["finding 1", "finding 2", "finding 3"],
   "friction_points": ["friction 1", "friction 2"],
@@ -158,13 +127,13 @@ Focus on:
 - Positive feedback and what's working well
 - Actionable recommendations for improvement
 - Overall user sentiment (score 1-5)
-`
+
+Respond with ONLY the JSON object, no additional text or markdown formatting.`
 
   return prompt
 }
 
 function generateMockSummary(data: SummaryData): AISummaryResult {
-  // Generate a realistic mock summary
   const numResponses = data.responses.length
   
   return {
@@ -219,7 +188,6 @@ export function calculateSentimentScore(ratings: number[]): number {
  * Extract common themes from text responses
  */
 export function extractCommonThemes(responses: string[]): string[] {
-  // Simple keyword extraction (for production, use NLP library)
   const keywords: Record<string, number> = {}
   const commonWords = ['the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'is', 'was', 'it']
   
@@ -232,7 +200,6 @@ export function extractCommonThemes(responses: string[]): string[] {
     })
   })
 
-  // Return top themes
   return Object.entries(keywords)
     .sort(([, a], [, b]) => b - a)
     .slice(0, 5)

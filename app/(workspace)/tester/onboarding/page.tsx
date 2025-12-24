@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
+import { authPost, authGet } from '@/lib/api/fetch'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { AgeRange, DeviceType, PayoutMethod } from '@/lib/types/database.types'
 import toast from 'react-hot-toast'
 import { 
@@ -13,7 +14,10 @@ import {
   DollarSign, 
   CheckCircle, 
   ArrowRight,
-  Loader2
+  Loader2,
+  ExternalLink,
+  CreditCard,
+  AlertCircle
 } from 'lucide-react'
 
 const SEGMENTS = [
@@ -52,8 +56,12 @@ const COUNTRIES = [
 export default function TesterOnboarding() {
   const { user, profile } = useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [loading, setLoading] = useState(false)
   const [step, setStep] = useState(1)
+  const [stripeConnectLoading, setStripeConnectLoading] = useState(false)
+  const [stripeConnected, setStripeConnected] = useState(false)
+  const [stripeConnectStatus, setStripeConnectStatus] = useState<string | null>(null)
 
   // Form data
   const [ageRange, setAgeRange] = useState<AgeRange>('25-34')
@@ -72,9 +80,23 @@ export default function TesterOnboarding() {
       return
     }
     
+    // Check for Stripe Connect success
+    const success = searchParams.get('success')
+    const refresh = searchParams.get('refresh')
+    
+    if (success === 'true') {
+      toast.success('Stripe account connected successfully!')
+      checkStripeConnectStatus()
+    }
+    
+    if (refresh === 'true') {
+      toast('Please complete your Stripe account setup', { icon: '⚠️' })
+    }
+    
     // Check if already onboarded
     checkOnboardingStatus()
-  }, [user, profile])
+    checkStripeConnectStatus()
+  }, [user, profile, searchParams])
 
   const checkOnboardingStatus = async () => {
     if (!user) return
@@ -92,7 +114,52 @@ export default function TesterOnboarding() {
 
     // If profile is complete (has required fields), redirect to dashboard
     if (data && data.age_range && data.location_country && data.payout_method) {
-      router.push('/tester/dashboard')
+      // Only redirect if not coming back from Stripe
+      const success = searchParams.get('success')
+      if (!success) {
+        router.push('/tester/dashboard')
+      }
+    }
+  }
+
+  const checkStripeConnectStatus = async () => {
+    if (!user) return
+
+    try {
+      const response = await authGet(`/api/stripe/connect/onboard?userId=${user.id}`)
+      if (response.ok) {
+        const data = await response.json()
+        setStripeConnected(data.connected)
+        setStripeConnectStatus(data.status)
+      }
+    } catch (error) {
+      console.error('Error checking Stripe Connect status:', error)
+    }
+  }
+
+  const handleStripeConnect = async () => {
+    if (!user) return
+
+    setStripeConnectLoading(true)
+    try {
+      const response = await authPost('/api/stripe/connect/onboard', {
+        userId: user.id,
+      })
+
+      if (!response.ok) {
+        const data = await response.json()
+        throw new Error(data.error || 'Failed to create Connect account')
+      }
+
+      const { url } = await response.json()
+      if (url) {
+        window.location.href = url
+      }
+    } catch (error) {
+      console.error('Error connecting Stripe:', error)
+      toast.error(error instanceof Error ? error.message : 'Failed to connect Stripe')
+    } finally {
+      setStripeConnectLoading(false)
     }
   }
 
@@ -369,28 +436,111 @@ export default function TesterOnboarding() {
                             : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300'
                         }`}
                       >
+                        {method === 'stripe' && stripeConnected && (
+                          <CheckCircle className="w-4 h-4 inline mr-1" />
+                        )}
                         {method}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Payout Email */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Payout Email
-                  </label>
-                  <input
-                    type="email"
-                    value={payoutEmail}
-                    onChange={(e) => setPayoutEmail(e.target.value)}
-                    placeholder={user?.email || 'your@email.com'}
-                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
-                  />
-                  <p className="text-sm text-gray-500 mt-1">
-                    Leave blank to use your account email: {user?.email}
-                  </p>
-                </div>
+                {/* Stripe Connect Section */}
+                {payoutMethod === 'stripe' && (
+                  <div className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg p-5 border border-indigo-200 dark:border-indigo-800">
+                    <div className="flex items-center gap-3 mb-4">
+                      <CreditCard className="w-6 h-6 text-indigo-600" />
+                      <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-white">
+                          Stripe Connect
+                        </h4>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          Connect your Stripe account for instant payouts
+                        </p>
+                      </div>
+                    </div>
+
+                    {stripeConnected ? (
+                      <div className="flex items-center gap-2 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg border border-green-200 dark:border-green-800">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-green-800 dark:text-green-200 font-medium">
+                          Stripe account connected and ready for payouts!
+                        </span>
+                      </div>
+                    ) : stripeConnectStatus === 'pending' ? (
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                          <AlertCircle className="w-5 h-5 text-yellow-600" />
+                          <span className="text-yellow-800 dark:text-yellow-200">
+                            Stripe account setup incomplete. Please complete onboarding.
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleStripeConnect}
+                          disabled={stripeConnectLoading}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {stripeConnectLoading ? (
+                            <>
+                              <Loader2 className="w-5 h-5 animate-spin" />
+                              Connecting...
+                            </>
+                          ) : (
+                            <>
+                              Continue Stripe Setup
+                              <ExternalLink className="w-4 h-4" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleStripeConnect}
+                        disabled={stripeConnectLoading}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {stripeConnectLoading ? (
+                          <>
+                            <Loader2 className="w-5 h-5 animate-spin" />
+                            Connecting...
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="w-5 h-5" />
+                            Connect Stripe Account
+                            <ExternalLink className="w-4 h-4" />
+                          </>
+                        )}
+                      </button>
+                    )}
+
+                    <p className="text-xs text-gray-500 mt-3">
+                      You&apos;ll be redirected to Stripe to securely connect your bank account.
+                      This enables instant payouts when your test submissions are approved.
+                    </p>
+                  </div>
+                )}
+
+                {/* Payout Email (for non-Stripe methods) */}
+                {payoutMethod !== 'stripe' && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Payout Email ({payoutMethod.charAt(0).toUpperCase() + payoutMethod.slice(1)} account)
+                    </label>
+                    <input
+                      type="email"
+                      value={payoutEmail}
+                      onChange={(e) => setPayoutEmail(e.target.value)}
+                      placeholder={user?.email || 'your@email.com'}
+                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                    />
+                    <p className="text-sm text-gray-500 mt-1">
+                      Enter the email associated with your {payoutMethod} account
+                    </p>
+                  </div>
+                )}
 
                 {/* Info Box */}
                 <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
@@ -400,7 +550,7 @@ export default function TesterOnboarding() {
                   <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-1">
                     <li>• Complete tests and submit quality feedback</li>
                     <li>• Founders approve your submissions</li>
-                    <li>• Payments are processed instantly after approval</li>
+                    <li>• {payoutMethod === 'stripe' ? 'Payments are processed instantly via Stripe' : 'Payments are processed within 24-48 hours'}</li>
                     <li>• Earn $3-$60 per test depending on complexity</li>
                   </ul>
                 </div>

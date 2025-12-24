@@ -400,7 +400,7 @@ export function TestCard({ test, viewUrl, index = 0 }: TestCardProps) {
 
         {/* Corner accent */}
         <div className={cn(
-          "absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl opacity-[0.08] rounded-bl-[60px] pointer-events-none",
+          "group-hover:scale-150 transition-all duration-500 scale-100 absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl opacity-[0.08] rounded-bl-[60px] pointer-events-none",
           statusConfig.color
         )} />
       </Card>

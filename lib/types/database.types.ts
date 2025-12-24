@@ -10,8 +10,11 @@ export type SubscriptionStatus = 'active' | 'cancelled' | 'expired'
 export type TestType = 'basic_survey' | 'video_insights' | 'deep_dive'
 export type TestStatus = 'draft' | 'active' | 'collecting' | 'completed' | 'cancelled'
 
-export type ResponseStatus = 'in_progress' | 'submitted' | 'approved' | 'rejected'
+export type ResponseStatus = 'in_progress' | 'submitted' | 'revision_requested' | 'approved' | 'rejected' | 'completed'
 export type PayoutStatus = 'pending' | 'processing' | 'paid' | 'failed'
+
+export type ProposalStatus = 'pending' | 'accepted' | 'rejected'
+export type OfferStatus = 'pending' | 'accepted' | 'declined' | 'expired'
 
 export type TransactionType = 
   | 'test_payment' 
@@ -116,6 +119,9 @@ export interface Test {
   price_per_tester: number
   total_price: number
   
+  // Proposal workflow
+  proposals_enabled: boolean
+  
   // Timestamps
   started_at: string | null
   completed_at: string | null
@@ -182,6 +188,12 @@ export interface TestResponse {
   payout_status: PayoutStatus
   paid_at: string | null
   
+  // Revision tracking
+  revision_number: number
+  revision_requested_at: string | null
+  revision_notes: string | null
+  offer_id: string | null
+  
   created_at: string
   updated_at: string
 }
@@ -220,6 +232,72 @@ export interface ResponseMessage {
   
   is_read: boolean
   read_at: string | null
+  
+  created_at: string
+}
+
+// ============================================
+// PROPOSAL & OFFER WORKFLOW
+// ============================================
+
+export interface TestProposal {
+  id: string
+  test_id: string
+  tester_id: string
+  
+  // Proposal content
+  cover_letter: string
+  
+  // Status
+  status: ProposalStatus
+  
+  // Founder response
+  rejection_reason: string | null
+  responded_at: string | null
+  
+  created_at: string
+  updated_at: string
+}
+
+export interface TestOffer {
+  id: string
+  proposal_id: string
+  test_id: string
+  tester_id: string
+  
+  // Offer details
+  offer_message: string | null
+  payout_amount: number
+  
+  // Status
+  status: OfferStatus
+  
+  // Expiration
+  expires_at: string | null
+  
+  // Response tracking
+  responded_at: string | null
+  decline_reason: string | null
+  
+  created_at: string
+  updated_at: string
+}
+
+export interface FounderReview {
+  id: string
+  test_id: string
+  response_id: string
+  tester_id: string
+  founder_id: string
+  
+  // Multi-criteria ratings (1-5)
+  rating_clarity: number
+  rating_communication: number
+  rating_fairness: number
+  overall_rating: number
+  
+  // Written review
+  review_text: string | null
   
   created_at: string
 }
@@ -353,6 +431,21 @@ export interface Database {
         Insert: Omit<CreditBalance, 'id' | 'updated_at'>
         Update: Partial<Omit<CreditBalance, 'id' | 'founder_id' | 'updated_at'>>
       }
+      test_proposals: {
+        Row: TestProposal
+        Insert: Omit<TestProposal, 'id' | 'status' | 'rejection_reason' | 'responded_at' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<TestProposal, 'id' | 'test_id' | 'tester_id' | 'created_at' | 'updated_at'>>
+      }
+      test_offers: {
+        Row: TestOffer
+        Insert: Omit<TestOffer, 'id' | 'status' | 'responded_at' | 'decline_reason' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<TestOffer, 'id' | 'proposal_id' | 'test_id' | 'tester_id' | 'created_at' | 'updated_at'>>
+      }
+      founder_reviews: {
+        Row: FounderReview
+        Insert: Omit<FounderReview, 'id' | 'created_at'>
+        Update: Partial<Omit<FounderReview, 'id' | 'test_id' | 'response_id' | 'tester_id' | 'founder_id' | 'created_at'>>
+      }
     }
     Views: {
       [_ in never]: never
@@ -377,15 +470,40 @@ export interface TestWithDetails extends Test {
   questions?: TestQuestion[]
   responses?: TestResponse[]
   ai_summary?: AISummary
+  proposals?: TestProposal[]
+  offers?: TestOffer[]
+  test_questions?: TestQuestion[]
+  test_assets?: TestAsset[]
+  test_responses?: ResponseWithDetails[]
+  test_proposals?: ProposalWithDetails[]
+  test_offers?: OfferWithDetails[]
 }
 
 // Response with related data
 export interface ResponseWithDetails extends TestResponse {
-  tester?: TesterProfile & Profile
+  tester?: TesterProfile & { profiles?: Profile }
   answers?: ResponseAnswer[]
   videos?: ResponseVideo[]
   messages?: ResponseMessage[]
+  response_messages?: ResponseMessage[]
+  response_answers?: ResponseAnswer[]
   test?: Test
+  founder_review?: FounderReview
+}
+
+// Proposal with related data
+export interface ProposalWithDetails extends TestProposal {
+  tester?: TesterProfile & { profiles?: Profile }
+  test?: Test
+  offer?: TestOffer
+}
+
+// Offer with related data
+export interface OfferWithDetails extends TestOffer {
+  tester?: TesterProfile & { profiles?: Profile }
+  test?: Test
+  proposal?: TestProposal
+  response?: TestResponse
 }
 
 // Tester with profile

@@ -3,25 +3,39 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase/client'
-import { TestSubmission, Project } from '@/lib/types/database.types'
+import { TestSubmission, Project, TestProposal, TestOffer, Test } from '@/lib/types/database.types'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, CheckCircle, XCircle, AlertCircle, Activity, Target, ChevronRight, Sparkles, Zap, Award, Rocket, Star, ArrowUpRight } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { TestTube, DollarSign, Eye, TrendingUp, Clock, Search, CheckCircle, XCircle, AlertCircle, Activity, Target, ChevronRight, Sparkles, Zap, Award, Rocket, Star, ArrowUpRight, Inbox, Gift, FileText, ThumbsUp, ThumbsDown, Loader2, RotateCcw } from 'lucide-react'
 import { TesterDashboardSkeleton } from '@/components/LoadingSkeleton'
 
 interface SubmissionWithProject extends TestSubmission {
   project?: Project
 }
 
+interface ProposalWithTest extends TestProposal {
+  test?: Test
+  offer?: TestOffer
+}
+
+interface OfferWithDetails extends TestOffer {
+  test?: Test
+  proposal?: TestProposal
+}
+
 export default function TesterDashboard() {
   const { user, profile, loading: authLoading } = useAuth()
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState<'available' | 'my-submissions'>('available')
+  const [activeTab, setActiveTab] = useState<'available' | 'my-submissions' | 'proposals' | 'offers'>('available')
   const [submissions, setSubmissions] = useState<SubmissionWithProject[]>([])
   const [availableTests, setAvailableTests] = useState<Project[]>([])
+  const [proposals, setProposals] = useState<ProposalWithTest[]>([])
+  const [pendingOffers, setPendingOffers] = useState<OfferWithDetails[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [filterType, setFilterType] = useState<string>('all')
+  const [acceptingOffer, setAcceptingOffer] = useState<string | null>(null)
   const [stats, setStats] = useState({
     total: 0,
     pending: 0,
@@ -88,12 +102,12 @@ export default function TesterDashboard() {
 
       setSubmissions(submissionsWithProjects)
 
-      // Calculate stats
+      // Calculate stats - include completed in approved count
       const total = submissionsWithProjects.length
       const pending = submissionsWithProjects.filter((s) => s.status === 'submitted').length
-      const approved = submissionsWithProjects.filter((s) => s.status === 'approved').length
+      const approved = submissionsWithProjects.filter((s) => s.status === 'approved' || s.status === 'completed').length
       const totalEarnings = submissionsWithProjects
-        .filter((s) => s.status === 'approved')
+        .filter((s) => s.status === 'approved' || s.status === 'completed')
         .reduce((sum, s) => sum + s.payout_amount, 0)
       const paidEarnings = submissionsWithProjects
         .filter((s) => s.payout_status === 'paid')
@@ -101,20 +115,58 @@ export default function TesterDashboard() {
 
       setStats({ total, pending, approved, totalEarnings, paidEarnings })
 
-      // Fetch available tests (not submitted by this tester)
+      // Fetch proposals
+      const { data: proposalsData, error: proposalsError } = await supabase
+        .from('test_proposals')
+        .select(`
+          *,
+          test:tests(*),
+          offer:test_offers(*)
+        `)
+        .eq('tester_id', user.id)
+        .order('created_at', { ascending: false })
+
+      if (proposalsError) throw proposalsError
+
+      const processedProposals = (proposalsData || []).map((p: any) => ({
+        ...p,
+        offer: Array.isArray(p.offer) ? p.offer[0] : p.offer
+      }))
+      setProposals(processedProposals)
+
+      // Fetch pending offers
+      const { data: offersData, error: offersError } = await supabase
+        .from('test_offers')
+        .select(`
+          *,
+          test:tests(*),
+          proposal:test_proposals(*)
+        `)
+        .eq('tester_id', user.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+
+      if (offersError) throw offersError
+      setPendingOffers(offersData || [])
+
+      // Fetch available tests (not submitted and not already proposed)
       const submittedTestIds = submissionsWithProjects.map(s => s.test_id)
+      const proposedTestIds = (proposalsData || []).map((p: any) => p.test_id)
+      const excludeTestIds = [...new Set([...submittedTestIds, ...proposedTestIds])]
       
-      const { data: testsData, error: testsError } = await supabase
+      let testsQuery = supabase
         .from('tests')
         .select('*')
         .in('status', ['active', 'collecting'])
         .order('created_at', { ascending: false })
 
+      const { data: testsData, error: testsError } = await testsQuery
+
       if (testsError) throw testsError
 
-      // Filter out tests already submitted by this tester
+      // Filter out tests already submitted or proposed by this tester
       const available = (testsData || []).filter((test: Project) => 
-        !submittedTestIds.includes(test.id)
+        !excludeTestIds.includes(test.id)
       )
       
       setAvailableTests(available)
@@ -122,6 +174,67 @@ export default function TesterDashboard() {
       console.error('Error fetching data:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleAcceptOffer = async (offer: OfferWithDetails) => {
+    if (!user) return
+    
+    setAcceptingOffer(offer.id)
+    try {
+      const { error: offerError } = await supabase
+        .from('test_offers')
+        .update({
+          status: 'accepted',
+          responded_at: new Date().toISOString()
+        })
+        .eq('id', offer.id)
+
+      if (offerError) throw offerError
+
+      // Create test response when accepting offer
+      const { error: responseError } = await supabase
+        .from('test_responses')
+        .insert({
+          test_id: offer.test_id,
+          tester_id: user.id,
+          offer_id: offer.id,
+          status: 'in_progress',
+          payout_amount: offer.payout_amount,
+          payout_status: 'pending'
+        })
+
+      if (responseError) throw responseError
+
+      toast.success('Offer accepted! You can now start testing.')
+      router.push(`/tester/tests/${offer.test_id}`)
+    } catch (error: any) {
+      console.error('Error accepting offer:', error)
+      toast.error(error.message || 'Failed to accept offer')
+    } finally {
+      setAcceptingOffer(null)
+    }
+  }
+
+  const handleDeclineOffer = async (offerId: string) => {
+    const reason = prompt('Reason for declining (optional):')
+    try {
+      const { error: offerError } = await supabase
+        .from('test_offers')
+        .update({
+          status: 'declined',
+          responded_at: new Date().toISOString(),
+          decline_reason: reason || null
+        })
+        .eq('id', offerId)
+
+      if (offerError) throw offerError
+
+      toast.success('Offer declined.')
+      fetchData()
+    } catch (error: any) {
+      console.error('Error declining offer:', error)
+      toast.error(error.message || 'Failed to decline offer')
     }
   }
 
@@ -145,6 +258,75 @@ export default function TesterDashboard() {
         <div className="absolute top-1/2 -left-40 w-80 h-80 bg-gradient-to-br from-violet-400/10 to-purple-400/10 rounded-full blur-3xl animate-float-slow animation-delay-4000"></div>
         <div className="absolute -bottom-20 right-1/4 w-64 h-64 bg-gradient-to-br from-blue-400/10 to-indigo-400/10 rounded-full blur-3xl animate-float-slow animation-delay-2000"></div>
       </div>
+
+      {/* Pending Offers Notification Banner */}
+      {pendingOffers.length > 0 && (
+        <div className="mb-6 relative animate-fade-in-up">
+          <div className="bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 rounded-2xl p-1 shadow-lg shadow-orange-500/25">
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="relative">
+                    <div className="p-3 bg-gradient-to-br from-orange-400 to-amber-500 rounded-xl shadow-lg">
+                      <Gift className="w-6 h-6 text-white" />
+                    </div>
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">
+                      {pendingOffers.length}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 dark:text-white">
+                      You have {pendingOffers.length} pending offer{pendingOffers.length > 1 ? 's' : ''}!
+                    </h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      Founders have accepted your proposals and sent you offers. Review them now!
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setActiveTab('offers')}
+                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-amber-600 transition-all shadow-lg shadow-orange-500/25"
+                >
+                  View Offers
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Revision Requested Notification */}
+      {submissions.some(s => s.status === 'revision_requested') && (
+        <div className="mb-6 relative animate-fade-in-up">
+          <div className="bg-gradient-to-r from-orange-400 to-rose-500 rounded-2xl p-1 shadow-lg shadow-orange-500/25">
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-gradient-to-br from-orange-400 to-rose-500 rounded-xl shadow-lg">
+                    <RotateCcw className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 dark:text-white">
+                      Revisions Requested
+                    </h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {submissions.filter(s => s.status === 'revision_requested').length} test{submissions.filter(s => s.status === 'revision_requested').length > 1 ? 's need' : ' needs'} your attention
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/tester/tests"
+                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-rose-600 transition-all shadow-lg"
+                >
+                  View Tests
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Header */}
       <div className="mb-8 relative animate-fade-in-up">
@@ -480,6 +662,44 @@ export default function TesterDashboard() {
               </span>
             </div>
           </button>
+          <button
+            onClick={() => setActiveTab('proposals')}
+            className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
+              activeTab === 'proposals'
+                ? 'bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 text-white shadow-lg shadow-indigo-500/25'
+                : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-2">
+              <FileText className="w-4 h-4" />
+              <span>My Proposals</span>
+              <span className={`px-2 py-0.5 rounded-lg text-xs font-bold ${
+                activeTab === 'proposals'
+                  ? 'bg-white/20'
+                  : 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400'
+              }`}>
+                {proposals.length}
+              </span>
+            </div>
+          </button>
+          <button
+            onClick={() => setActiveTab('offers')}
+            className={`flex-1 px-4 py-3 rounded-xl font-semibold text-sm transition-all duration-300 ${
+              activeTab === 'offers'
+                ? 'bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 text-white shadow-lg shadow-indigo-500/25'
+                : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+            }`}
+          >
+            <div className="flex items-center justify-center gap-2">
+              <Gift className="w-4 h-4" />
+              <span>Offers</span>
+              {pendingOffers.length > 0 && (
+                <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400 animate-pulse">
+                  {pendingOffers.length} new
+                </span>
+              )}
+            </div>
+          </button>
         </nav>
       </div>
 
@@ -671,14 +891,218 @@ export default function TesterDashboard() {
                         </span>
                       </div>
                     </div>
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2">
+                      {submission.status === 'revision_requested' && (
+                        <span className="px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-xs font-semibold rounded-lg animate-pulse">
+                          Action Required
+                        </span>
+                      )}
                       <Link
-                        href={`/marketplace/${submission.test_id}`}
-                        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 rounded-xl transition-all duration-300 border border-indigo-100 dark:border-indigo-800/30"
+                        href={`/tester/tests/${submission.test_id}`}
+                        className={`flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-300 border ${
+                          submission.status === 'revision_requested'
+                            ? 'text-white bg-orange-600 hover:bg-orange-700 border-orange-600'
+                            : 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 border-indigo-100 dark:border-indigo-800/30'
+                        }`}
                       >
                         <Eye className="w-4 h-4" />
-                        <span>View</span>
+                        <span>{submission.status === 'revision_requested' ? 'Submit Revision' : 'View'}</span>
                       </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Proposals Tab */}
+      {activeTab === 'proposals' && (
+        <div className="animate-fade-in-up" style={{ animationDelay: '1000ms' }}>
+          {proposals.length === 0 ? (
+            <div className="relative bg-white dark:bg-gray-900/80 backdrop-blur-sm rounded-2xl border border-white/50 dark:border-gray-700/50 shadow-lg">
+              <div className="text-center py-16 px-6">
+                <div className="relative inline-flex items-center justify-center w-20 h-20 mb-6">
+                  <div className="absolute inset-0 bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl opacity-20 animate-pulse"></div>
+                  <FileText className="w-10 h-10 text-purple-500 relative z-10" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                  No proposals yet
+                </h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto font-medium">
+                  Browse available tests and submit proposals to start earning
+                </p>
+                <button
+                  onClick={() => setActiveTab('available')}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 hover:from-indigo-600 hover:via-violet-600 hover:to-purple-600 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/30 transition-all duration-300"
+                >
+                  Browse Tests
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="relative bg-white dark:bg-gray-900/80 backdrop-blur-sm rounded-2xl border border-white/50 dark:border-gray-700/50 shadow-lg divide-y divide-gray-100 dark:divide-gray-800 overflow-hidden">
+              {proposals.map((proposal) => (
+                <div
+                  key={proposal.id}
+                  className="group p-5 hover:bg-gradient-to-r hover:from-purple-50/50 hover:to-pink-50/50 dark:hover:from-purple-900/10 dark:hover:to-pink-900/10 transition-all duration-300"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-3 mb-2 flex-wrap">
+                        <h4 className="font-bold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+                          {proposal.test?.title || 'Unknown Test'}
+                        </h4>
+                        <span
+                          className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide ${
+                            proposal.status === 'pending'
+                              ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                              : proposal.status === 'accepted'
+                              ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                              : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                          }`}
+                        >
+                          {proposal.status}
+                        </span>
+                        {proposal.offer && (
+                          <span
+                            className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wide ${
+                              proposal.offer.status === 'pending'
+                                ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 animate-pulse'
+                                : proposal.offer.status === 'accepted'
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                                : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
+                            }`}
+                          >
+                            Offer: {proposal.offer.status}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">
+                        Submitted {new Date(proposal.created_at).toLocaleDateString()}
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                        {proposal.cover_letter}
+                      </p>
+                      {proposal.rejection_reason && (
+                        <div className="mt-3 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100 dark:border-red-800">
+                          <p className="text-xs text-red-600 dark:text-red-400">
+                            <strong>Feedback:</strong> {proposal.rejection_reason}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 ml-4">
+                      {proposal.test && (
+                        <div className="text-right">
+                          <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                            ${proposal.test.price_per_tester}
+                          </div>
+                          <div className="text-xs text-gray-500">potential</div>
+                        </div>
+                      )}
+                      <Link
+                        href={`/tester/tests/${proposal.test_id}`}
+                        className="p-2 text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Offers Tab */}
+      {activeTab === 'offers' && (
+        <div className="animate-fade-in-up" style={{ animationDelay: '1000ms' }}>
+          {pendingOffers.length === 0 ? (
+            <div className="relative bg-white dark:bg-gray-900/80 backdrop-blur-sm rounded-2xl border border-white/50 dark:border-gray-700/50 shadow-lg">
+              <div className="text-center py-16 px-6">
+                <div className="relative inline-flex items-center justify-center w-20 h-20 mb-6">
+                  <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-amber-500 rounded-2xl opacity-20 animate-pulse"></div>
+                  <Gift className="w-10 h-10 text-orange-500 relative z-10" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
+                  No pending offers
+                </h3>
+                <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto font-medium">
+                  When founders accept your proposals, their offers will appear here
+                </p>
+                <button
+                  onClick={() => setActiveTab('proposals')}
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 hover:from-indigo-600 hover:via-violet-600 hover:to-purple-600 text-white font-semibold rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/30 transition-all duration-300"
+                >
+                  View Proposals
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {pendingOffers.map((offer) => (
+                <div
+                  key={offer.id}
+                  className="relative bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20 rounded-2xl border border-orange-200 dark:border-orange-800 shadow-lg overflow-hidden"
+                >
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-400/20 to-amber-400/20 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+                  <div className="relative p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <Gift className="w-5 h-5 text-orange-600" />
+                          <span className="text-sm font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wide">
+                            New Offer!
+                          </span>
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900 dark:text-white">
+                          {offer.test?.title || 'Test Offer'}
+                        </h4>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+                          ${offer.payout_amount}
+                        </div>
+                        {offer.expires_at && (
+                          <div className="text-xs text-gray-500 mt-1">
+                            Expires {new Date(offer.expires_at).toLocaleDateString()}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {offer.offer_message && (
+                      <div className="p-4 bg-white dark:bg-gray-800 rounded-lg mb-4">
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                          {offer.offer_message}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => handleAcceptOffer(offer)}
+                        disabled={acceptingOffer === offer.id}
+                        className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 disabled:opacity-50 transition-all shadow-lg shadow-emerald-600/25"
+                      >
+                        {acceptingOffer === offer.id ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <ThumbsUp className="w-5 h-5" />
+                        )}
+                        Accept & Start Testing
+                      </button>
+                      <button
+                        onClick={() => handleDeclineOffer(offer.id)}
+                        className="px-6 py-3 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-all border border-gray-200 dark:border-gray-700"
+                      >
+                        <ThumbsDown className="w-5 h-5" />
+                      </button>
                     </div>
                   </div>
                 </div>

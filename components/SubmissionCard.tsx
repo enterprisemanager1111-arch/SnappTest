@@ -40,6 +40,14 @@ export function SubmissionCard({ submission, index = 0 }: SubmissionCardProps) {
           label: 'Approved',
           pulse: false
         }
+      case 'completed':
+        return {
+          color: 'from-green-500 to-teal-500',
+          variant: 'active' as const,
+          icon: Sparkles,
+          label: 'Completed',
+          pulse: false
+        }
       case 'rejected':
         return {
           color: 'from-red-500 to-rose-500',
@@ -54,6 +62,14 @@ export function SubmissionCard({ submission, index = 0 }: SubmissionCardProps) {
           variant: 'completed' as const,
           icon: TrendingUp,
           label: 'Under Review',
+          pulse: true
+        }
+      case 'revision_requested':
+        return {
+          color: 'from-orange-500 to-amber-500',
+          variant: 'collecting' as const,
+          icon: AlertCircle,
+          label: 'Revision Requested',
           pulse: true
         }
       case 'in_progress':
@@ -217,9 +233,9 @@ export function SubmissionCard({ submission, index = 0 }: SubmissionCardProps) {
           {/* Action button */}
           <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Button variant="gradient" size="lg" className="w-full" asChild>
-              <Link href={`/marketplace/${submission.test_id}`}>
+              <Link href={`/tester/tests/${submission.test_id}`}>
                 <Eye className="w-4 h-4" />
-                View Test
+                View Details
                 <motion.div
                   animate={{ x: [0, 4, 0] }}
                   transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}

@@ -190,6 +190,7 @@ async function handleTestPaymentCheckout(
     metadata: {
       testId,
       founderId: userId,
+      user_id: userId, // Required by webhook handler
       type: 'test_payment',
     },
   })

@@ -181,18 +181,27 @@ export async function POST(request: NextRequest) {
 }
 
 async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) {
-  const userId = session.metadata?.user_id
   const type = session.metadata?.type
-
-  if (!userId) {
-    console.error('No user_id in checkout session metadata')
-    return
-  }
-
+  
+  // For test payments, also check founderId as fallback for backwards compatibility
+  const userId = session.metadata?.user_id || session.metadata?.founderId
+  
   // Handle one-time test payment
   if (type === 'test_payment') {
     const testId = session.metadata?.testId
-    if (!testId) return
+    const founderId = session.metadata?.founderId || session.metadata?.user_id
+    
+    if (!testId) {
+      console.error('No testId in test_payment checkout session metadata')
+      return
+    }
+    
+    if (!founderId) {
+      console.error('No founderId/user_id in test_payment checkout session metadata')
+      return
+    }
+
+    console.log(`Processing test payment for test ${testId} by founder ${founderId}`)
 
     // Update test status to active
     const { error: updateError } = await supabaseAdmin
@@ -210,7 +219,7 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
 
     // Record transaction
     await supabaseAdmin.from('transactions').insert({
-      user_id: userId,
+      user_id: founderId,
       transaction_type: 'test_payment',
       amount: (session.amount_total || 0) / 100,
       currency: 'USD',
@@ -222,7 +231,14 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session) 
       description: `Payment for test: ${testId}`,
     })
 
-    console.log(`Test payment completed for test ${testId}`)
+    console.log(`Test payment completed for test ${testId} by founder ${founderId}`)
+    return  // Exit after handling test payment
+  }
+
+  // For subscription checkouts, require user_id
+  if (!userId) {
+    console.error('No user_id in checkout session metadata for subscription')
+    return
   }
 
   // For subscription checkouts, directly handle the subscription update

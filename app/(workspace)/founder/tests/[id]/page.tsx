@@ -1872,7 +1872,7 @@ export default function FounderTestDetail({ params }: { params: Promise<{ id: st
             {/* Chat Content - Full Height */}
             <div className="flex-1 flex flex-col overflow-hidden">
               {user && (
-                <div className="flex-1 flex flex-col">
+                <div className="flex-1 flex flex-col h-full">
                   {/* Messages Container */}
                   <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-gray-950">
                     {!chatOnlyResponse.response_messages || chatOnlyResponse.response_messages.length === 0 ? (
@@ -2044,9 +2044,9 @@ function ChatInput({
           )}
         </button>
       </div>
-      <p className="text-xs text-gray-400 mt-2 text-center">
+      {/* <p className="text-xs text-gray-400 mt-2 text-center">
         Press Enter to send, Shift+Enter for new line
-      </p>
+      </p> */}
     </div>
   )
 }

@@ -17,12 +17,12 @@ import { ResponseMessage, Profile, TestResponse, Test, TesterProfile } from '@/l
 import toast from 'react-hot-toast'
 
 interface ConversationWithDetails {
-  response: TestResponse
-  test: Test
   tester: TesterProfile & { profiles?: Profile }
   messages: ResponseMessage[]
   lastMessage: ResponseMessage | null
   unreadCount: number
+  responses: TestResponse[]
+  tests: Test[]
 }
 
 export default function FounderMessagesPage() {
@@ -53,7 +53,7 @@ export default function FounderMessagesPage() {
   useEffect(() => {
     if (selectedConversation) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-      markMessagesAsRead(selectedConversation.response.id)
+      markMessagesAsRead(selectedConversation)
     }
   }, [selectedConversation?.messages])
 
@@ -77,27 +77,67 @@ export default function FounderMessagesPage() {
 
       if (responsesError) throw responsesError
 
-      // Filter to only responses with messages and transform data
-      const conversationsWithMessages: ConversationWithDetails[] = (responsesData || [])
+      // Filter to only responses with messages
+      const responsesWithMessages = (responsesData || [])
         .filter((r: any) => r.response_messages && r.response_messages.length > 0)
-        .map((response: any) => {
-          const messages = response.response_messages.sort(
+
+      // Group by tester_id
+      const groupedByTester = new Map<string, ConversationWithDetails>()
+
+      responsesWithMessages.forEach((response: any) => {
+        const testerId = response.tester_id
+
+        if (!testerId) return
+
+        const messages = response.response_messages.sort(
+          (a: ResponseMessage, b: ResponseMessage) =>
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        )
+
+        if (!groupedByTester.has(testerId)) {
+          groupedByTester.set(testerId, {
+            tester: response.tester,
+            messages: [...messages],
+            lastMessage: null,
+            unreadCount: 0,
+            responses: [response],
+            tests: [response.test]
+          })
+        } else {
+          const existing = groupedByTester.get(testerId)!
+          existing.messages.push(...messages)
+          existing.responses.push(response)
+          if (!existing.tests.find(t => t.id === response.test.id)) {
+            existing.tests.push(response.test)
+          }
+        }
+      })
+
+      // Process each grouped conversation
+      const conversationsWithMessages: ConversationWithDetails[] = Array.from(groupedByTester.values())
+        .map(conv => {
+          // Sort all messages by date
+          const sortedMessages = conv.messages.sort(
             (a: ResponseMessage, b: ResponseMessage) =>
               new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
           )
-          const lastMessage = messages[messages.length - 1] || null
-          const unreadCount = messages.filter(
+
+          const lastMessage = sortedMessages[sortedMessages.length - 1] || null
+          const unreadCount = sortedMessages.filter(
             (m: ResponseMessage) => m.sender_role === 'tester' && !m.is_read
           ).length
 
           return {
-            response,
-            test: response.test,
-            tester: response.tester,
-            messages,
+            ...conv,
+            messages: sortedMessages,
             lastMessage,
             unreadCount
           }
+        })
+        // Sort by last message date
+        .sort((a, b) => {
+          if (!a.lastMessage || !b.lastMessage) return 0
+          return new Date(b.lastMessage.created_at).getTime() - new Date(a.lastMessage.created_at).getTime()
         })
 
       setConversations(conversationsWithMessages)
@@ -109,19 +149,22 @@ export default function FounderMessagesPage() {
     }
   }
 
-  const markMessagesAsRead = async (responseId: string) => {
+  const markMessagesAsRead = async (conversation: ConversationWithDetails) => {
     try {
+      // Mark all messages from this tester as read across all responses
+      const responseIds = conversation.responses.map(r => r.id)
+
       await supabase
         .from('response_messages')
         .update({ is_read: true, read_at: new Date().toISOString() })
-        .eq('response_id', responseId)
+        .in('response_id', responseIds)
         .eq('sender_role', 'tester')
         .eq('is_read', false)
 
       // Update local state
       setConversations(prev =>
         prev.map(c =>
-          c.response.id === responseId
+          c.tester.id === conversation.tester.id
             ? { ...c, unreadCount: 0, messages: c.messages.map(m => ({ ...m, is_read: true })) }
             : c
         )
@@ -136,10 +179,13 @@ export default function FounderMessagesPage() {
 
     setSendingMessage(true)
     try {
+      // Send to the most recent response (last one in the list)
+      const mostRecentResponse = selectedConversation.responses[selectedConversation.responses.length - 1]
+
       const { data, error } = await supabase
         .from('response_messages')
         .insert({
-          response_id: selectedConversation.response.id,
+          response_id: mostRecentResponse.id,
           sender_id: user.id,
           sender_role: 'founder',
           message_text: newMessage.trim()
@@ -153,22 +199,22 @@ export default function FounderMessagesPage() {
       const newMsg = data as ResponseMessage
       setConversations(prev =>
         prev.map(c =>
-          c.response.id === selectedConversation.response.id
+          c.tester.id === selectedConversation.tester.id
             ? {
-                ...c,
-                messages: [...c.messages, newMsg],
-                lastMessage: newMsg
-              }
+              ...c,
+              messages: [...c.messages, newMsg],
+              lastMessage: newMsg
+            }
             : c
         )
       )
       setSelectedConversation(prev =>
         prev
           ? {
-              ...prev,
-              messages: [...prev.messages, newMsg],
-              lastMessage: newMsg
-            }
+            ...prev,
+            messages: [...prev.messages, newMsg],
+            lastMessage: newMsg
+          }
           : null
       )
       setNewMessage('')
@@ -190,9 +236,9 @@ export default function FounderMessagesPage() {
   const filteredConversations = conversations.filter(c => {
     if (!searchQuery) return true
     const testerName = c.tester?.profiles?.full_name?.toLowerCase() || ''
-    const testTitle = c.test?.title?.toLowerCase() || ''
+    const testTitles = c.tests.map(t => t?.title?.toLowerCase() || '').join(' ')
     const query = searchQuery.toLowerCase()
-    return testerName.includes(query) || testTitle.includes(query)
+    return testerName.includes(query) || testTitles.includes(query)
   })
 
   const totalUnread = conversations.reduce((sum, c) => sum + c.unreadCount, 0)
@@ -209,7 +255,7 @@ export default function FounderMessagesPage() {
   }
 
   return (
-    <div className="w-full h-[calc(100vh-2rem)]">
+    <div className="w-full flex flex-col h-[calc(100vh-96px)] lg:h-[calc(100vh-64px)]">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
           Messages
@@ -224,7 +270,7 @@ export default function FounderMessagesPage() {
         </p>
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 h-[calc(100%-5rem)] flex overflow-hidden">
+      <div className="flex-1 bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 h-full flex overflow-hidden">
         {/* Conversations List */}
         <div className={`w-full md:w-96 border-r border-gray-200 dark:border-gray-800 flex flex-col ${selectedConversation ? 'hidden md:flex' : 'flex'}`}>
           {/* Search */}
@@ -254,13 +300,12 @@ export default function FounderMessagesPage() {
             ) : (
               filteredConversations.map(conversation => (
                 <button
-                  key={conversation.response.id}
+                  key={conversation.tester.id}
                   onClick={() => setSelectedConversation(conversation)}
-                  className={`w-full p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors text-left ${
-                    selectedConversation?.response.id === conversation.response.id
-                      ? 'bg-indigo-50 dark:bg-indigo-900/20'
-                      : ''
-                  }`}
+                  className={`w-full p-4 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors text-left ${selectedConversation?.tester.id === conversation.tester.id
+                    ? 'bg-indigo-50 dark:bg-indigo-900/20'
+                    : ''
+                    }`}
                 >
                   <div className="flex items-start gap-3">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
@@ -275,33 +320,39 @@ export default function FounderMessagesPage() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-semibold text-gray-900 dark:text-white truncate">
-                          {conversation.tester?.profiles?.full_name || 'Anonymous Tester'}
-                        </h3>
-                        {conversation.unreadCount > 0 && (
-                          <span className="flex-shrink-0 w-5 h-5 bg-indigo-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                            {conversation.unreadCount}
-                          </span>
-                        )}
+                      <div className='w-full flex items-center justify-between gap-2'>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-semibold text-gray-900 dark:text-white truncate">
+                            {conversation.tester?.profiles?.full_name || 'Anonymous Tester'}
+                          </h3>
+                          {conversation.unreadCount > 0 && (
+                            <span className="flex-shrink-0 w-5 h-5 bg-indigo-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                              {conversation.unreadCount}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-500 truncate mt-0.5">
+                          {conversation.tests.length === 1
+                            ? conversation.tests[0]?.title
+                            : `${conversation.tests.length} tests`
+                          }
+                        </p>
                       </div>
-                      <p className="text-sm text-gray-500 truncate mt-0.5">
-                        {conversation.test?.title}
-                      </p>
-                      {conversation.lastMessage && (
-                        <p className={`text-sm mt-1 truncate ${
-                          conversation.unreadCount > 0
+                      <div className='w-full flex items-center justify-between gap-2'>
+                        {conversation.lastMessage && (
+                          <p className={`text-sm mt-1 truncate ${conversation.unreadCount > 0
                             ? 'text-gray-900 dark:text-white font-medium'
                             : 'text-gray-500'
-                        }`}>
-                          {conversation.lastMessage.sender_role === 'founder' && 'You: '}
-                          {conversation.lastMessage.message_text}
+                            }`}>
+                            {conversation.lastMessage.sender_role === 'founder' && 'You: '}
+                            {conversation.lastMessage.message_text}
+                          </p>
+                        )}
+                        <p className="text-xs text-gray-500 mt-1">
+                          {conversation.lastMessage &&
+                            new Date(conversation.lastMessage.created_at).toLocaleDateString()}
                         </p>
-                      )}
-                      <p className="text-xs text-gray-400 mt-1">
-                        {conversation.lastMessage &&
-                          new Date(conversation.lastMessage.created_at).toLocaleDateString()}
-                      </p>
+                      </div>
                     </div>
                   </div>
                 </button>
@@ -348,15 +399,20 @@ export default function FounderMessagesPage() {
                     {selectedConversation.tester?.profiles?.full_name || 'Anonymous Tester'}
                   </h2>
                   <p className="text-sm text-gray-500 truncate">
-                    {selectedConversation.test?.title}
+                    {selectedConversation.tests.length === 1
+                      ? selectedConversation.tests[0]?.title
+                      : `${selectedConversation.tests.length} tests`
+                    }
                   </p>
                 </div>
-                <button
-                  onClick={() => router.push(`/founder/tests/${selectedConversation.test?.id}`)}
-                  className="px-3 py-1.5 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
-                >
-                  View Test
-                </button>
+                {selectedConversation.tests.length === 1 && (
+                  <button
+                    onClick={() => router.push(`/founder/tests/${selectedConversation.tests[0]?.id}`)}
+                    className="px-3 py-1.5 text-sm text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-colors"
+                  >
+                    View Test
+                  </button>
+                )}
               </div>
 
               {/* Messages */}
@@ -366,7 +422,7 @@ export default function FounderMessagesPage() {
                   const showDate =
                     index === 0 ||
                     new Date(message.created_at).toDateString() !==
-                      new Date(selectedConversation.messages[index - 1].created_at).toDateString()
+                    new Date(selectedConversation.messages[index - 1].created_at).toDateString()
 
                   return (
                     <div key={message.id}>
@@ -383,19 +439,17 @@ export default function FounderMessagesPage() {
                       )}
                       <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}>
                         <div
-                          className={`max-w-[80%] px-4 py-2.5 rounded-2xl ${
-                            isCurrentUser
-                              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-br-md'
-                              : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-bl-md shadow-sm border border-gray-100 dark:border-gray-700'
-                          }`}
+                          className={`max-w-[80%] px-4 py-2.5 rounded-2xl ${isCurrentUser
+                            ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-br-md'
+                            : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-bl-md shadow-sm border border-gray-100 dark:border-gray-700'
+                            }`}
                         >
                           <p className="text-sm whitespace-pre-wrap break-words">
                             {message.message_text}
                           </p>
                           <p
-                            className={`text-xs mt-1 ${
-                              isCurrentUser ? 'text-white/60' : 'text-gray-400'
-                            }`}
+                            className={`text-xs mt-1 ${isCurrentUser ? 'text-white/60' : 'text-gray-400'
+                              }`}
                           >
                             {new Date(message.created_at).toLocaleTimeString([], {
                               hour: '2-digit',
@@ -441,9 +495,9 @@ export default function FounderMessagesPage() {
                     )}
                   </button>
                 </div>
-                <p className="text-xs text-gray-400 mt-2 text-center">
+                {/* <p className="text-xs text-gray-400 mt-2 text-center">
                   Press Enter to send, Shift+Enter for new line
-                </p>
+                </p> */}
               </div>
             </>
           )}

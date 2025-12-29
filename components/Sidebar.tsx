@@ -27,7 +27,7 @@ import {
 import { useState } from 'react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 
 interface SubNavItem {
@@ -329,6 +329,12 @@ export function Sidebar() {
       <div className="px-4 py-4 border-t border-border">
         <div className="flex items-center gap-3 mb-4">
           <Avatar className="h-9 w-9">
+            {profile?.avatar_url && (
+              <AvatarImage 
+                src={profile.avatar_url} 
+                alt={profile?.full_name || 'User'} 
+              />
+            )}
             <AvatarFallback className="bg-primary text-primary-foreground text-sm font-medium">
               {profile?.full_name?.charAt(0).toUpperCase() || 'U'}
             </AvatarFallback>

@@ -848,7 +848,7 @@ function ListViewCard({ project, index }: { project: Project; index: number }) {
       className="group"
     >
       <Link href={`/marketplace/${project.id}`}>
-        <div className="relative bg-white dark:bg-zinc-900 rounded-lg p-6 border border-gray-200 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-lg transition-all duration-200">
+        <div className="relative bg-white dark:bg-[#1e293b] rounded-lg p-6 border border-gray-200 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-lg transition-all duration-200">
           {/* Top section */}
           <div className="flex items-start justify-between gap-4 mb-3">
             <div className="flex-1 min-w-0">

@@ -62,7 +62,7 @@ export default function Marketplace() {
   const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const [viewMode, setViewMode] = useState<ViewMode>('list')
   const [sortBy, setSortBy] = useState<SortOption>('newest')
   const [showFilters, setShowFilters] = useState(false)
   const [filters, setFilters] = useState<FilterState>(defaultFilters)
@@ -741,7 +741,7 @@ export default function Marketplace() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="space-y-4"
+                  className="space-y-3"
                 >
                   {filteredProjects.map((project, index) => (
                     <ListViewCard key={project.id} project={project} index={index} />
@@ -764,7 +764,7 @@ export default function Marketplace() {
   )
 }
 
-// List View Card Component
+// List View Card Component - Upwork Style
 function ListViewCard({ project, index }: { project: Project; index: number }) {
   const getStatusConfig = (status: string) => {
     switch (status) {
@@ -826,87 +826,128 @@ function ListViewCard({ project, index }: { project: Project; index: number }) {
   const progressPercent = Math.min((testersResponded / testersNeeded) * 100, 100)
   const deadlineDate = project.deadline ? new Date(project.deadline) : null
   const caseId = `TC-${project.id.slice(0, 6).toUpperCase()}`
+  
+  // Calculate time posted
+  const timePosted = () => {
+    const now = new Date()
+    const created = new Date(project.created_at)
+    const diffMinutes = Math.floor((now.getTime() - created.getTime()) / 60000)
+    
+    if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes !== 1 ? 's' : ''} ago`
+    const diffHours = Math.floor(diffMinutes / 60)
+    if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`
+    const diffDays = Math.floor(diffHours / 24)
+    return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`
+  }
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-      whileHover={{ x: 4 }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.03 }}
       className="group"
     >
       <Link href={`/marketplace/${project.id}`}>
-        <div className="relative bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl rounded-2xl p-5 border border-gray-200/60 dark:border-white/10 shadow-md hover:shadow-xl transition-all duration-300">
-          <div className="flex items-center gap-6">
-            {/* Left: Icon */}
-            <div className={`flex-shrink-0 w-14 h-14 rounded-xl ${statusConfig.iconBg} flex items-center justify-center shadow-lg`}>
-              <Target className="w-7 h-7 text-white" />
-            </div>
-
-            {/* Middle: Info */}
+        <div className="relative bg-white dark:bg-zinc-900 rounded-lg p-6 border border-gray-200 dark:border-zinc-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-lg transition-all duration-200">
+          {/* Top section */}
+          <div className="flex items-start justify-between gap-4 mb-3">
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-mono font-semibold text-zinc-500 dark:text-zinc-400">{caseId}</span>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold ${testTypeConfig.badgeClass}`}>
-                  <TestTypeIcon className="w-3 h-3" />
-                  {testTypeConfig.label}
-                </span>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold ${statusConfig.badgeClass}`}>
-                  <StatusIcon className="w-3 h-3" />
-                  {statusConfig.label}
-                </span>
-              </div>
-              <h3 className="text-lg font-bold text-zinc-800 dark:text-white truncate">
+              {/* Title */}
+              <h3 className="text-xl font-semibold text-zinc-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
                 {project.title}
               </h3>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
-                {project.description || 'No description provided'}
-              </p>
-            </div>
-
-            {/* Right: Stats */}
-            <div className="hidden md:flex items-center gap-6">
-              {/* Progress */}
-              <div className="text-center">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Progress</p>
-                <div className="flex items-center gap-2">
-                  <div className="w-24 h-2 bg-gray-200 dark:bg-zinc-700 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full ${statusConfig.progressColor} rounded-full`}
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                  <span className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                    {testersResponded}/{testersNeeded}
-                  </span>
-                </div>
-              </div>
-
-              {/* Reward */}
-              <div className="text-center">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Reward</p>
-                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                  ${project.price_per_tester || project.total_price}
-                </p>
-              </div>
-
-              {/* Deadline */}
-              <div className="text-center">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Deadline</p>
-                <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                  {deadlineDate
-                    ? deadlineDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                    : 'No deadline'
-                  }
-                </p>
-              </div>
-
-              {/* Arrow */}
-              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 dark:bg-zinc-800 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/30 transition-colors">
-                <ArrowRight className="w-5 h-5 text-zinc-400 group-hover:text-indigo-500 transition-colors" />
+              
+              {/* Meta badges */}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${statusConfig.badgeClass}`}>
+                  <StatusIcon className="w-3.5 h-3.5" />
+                  {statusConfig.label}
+                </span>
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${testTypeConfig.badgeClass}`}>
+                  <TestTypeIcon className="w-3.5 h-3.5" />
+                  {testTypeConfig.label}
+                </span>
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Posted {timePosted()}
+                </span>
               </div>
             </div>
           </div>
+
+          {/* Description */}
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 mb-4 leading-relaxed">
+            {project.description || 'No description provided'}
+          </p>
+
+          {/* Requirements/Tags */}
+          {project.required_devices && project.required_devices.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-4">
+              {project.required_devices.slice(0, 5).map((device, i) => (
+                <span key={i} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 capitalize">
+                  {device.toLowerCase().includes('ios') || device.toLowerCase().includes('android') ? (
+                    <Smartphone className="w-3 h-3" />
+                  ) : device.toLowerCase().includes('tablet') ? (
+                    <Tablet className="w-3 h-3" />
+                  ) : (
+                    <Monitor className="w-3 h-3" />
+                  )}
+                  {device}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Bottom section - Stats */}
+          <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-gray-100 dark:border-zinc-800">
+            {/* Reward */}
+            <div className="flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Reward:</span>
+              <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                ${project.price_per_tester || project.total_price}
+              </span>
+            </div>
+
+            {/* Separator */}
+            <div className="w-px h-4 bg-gray-200 dark:bg-zinc-700" />
+
+            {/* Experience level (placeholder - you can add this field to your schema) */}
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-zinc-400" />
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                {project.test_type === 'deep_dive' ? 'Expert' : project.test_type === 'video_insights' ? 'Intermediate' : 'Entry Level'}
+              </span>
+            </div>
+
+            {/* Separator */}
+            <div className="w-px h-4 bg-gray-200 dark:bg-zinc-700" />
+
+            {/* Time commitment */}
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-zinc-400" />
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                {project.test_type === 'deep_dive' ? 'Less than 1 hour' : project.test_type === 'video_insights' ? 'Less than 30 minutes' : 'Less than 15 minutes'}
+              </span>
+            </div>
+
+            {/* Progress - on the right */}
+            <div className="ml-auto flex items-center gap-2">
+              <Users className="w-4 h-4 text-zinc-400" />
+              <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+                {testersResponded}/{testersNeeded} testers
+              </span>
+            </div>
+          </div>
+
+          {/* Deadline badge if urgent */}
+          {deadlineDate && (deadlineDate.getTime() - Date.now()) < 3 * 24 * 60 * 60 * 1000 && deadlineDate > new Date() && (
+            <div className="absolute top-4 right-4">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
+                <AlertCircle className="w-3.5 h-3.5" />
+                Urgent - {deadlineDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              </span>
+            </div>
+          )}
         </div>
       </Link>
     </motion.div>

@@ -147,19 +147,19 @@ export function TestCard({ test, viewUrl, index = 0 }: TestCardProps) {
         ease: [0.21, 1.11, 0.81, 0.99]
       }}
       whileHover={{ y: -4, scale: 1.01 }}
-      className="group relative"
+      className="group relative h-full"
     >
       {/* Animated gradient glow on hover */}
       <motion.div 
         className={cn(
-          "absolute -inset-[1px] bg-gradient-to-r rounded-[26px] opacity-0 group-hover:opacity-40 blur-md transition-all duration-500",
+          "h-full absolute -inset-[1px] bg-gradient-to-r rounded-[26px] opacity-0 group-hover:opacity-40 blur-md transition-all duration-500",
           statusConfig.color
         )}
         initial={false}
       />
       <motion.div 
         className={cn(
-          "absolute -inset-[1px] bg-gradient-to-r rounded-[26px] opacity-0 group-hover:opacity-30 transition-all duration-500",
+          "h-full absolute -inset-[1px] bg-gradient-to-r rounded-[26px] opacity-0 group-hover:opacity-30 transition-all duration-500",
           statusConfig.color
         )}
         initial={false}
@@ -170,7 +170,7 @@ export function TestCard({ test, viewUrl, index = 0 }: TestCardProps) {
         variant="glass" 
         padding="none"
         className={cn(
-          "rounded-3xl overflow-hidden",
+          "h-full flex flex-col rounded-3xl overflow-hidden",
           statusConfig.glow,
           "group-hover:shadow-xl transition-all duration-500"
         )}
@@ -215,7 +215,7 @@ export function TestCard({ test, viewUrl, index = 0 }: TestCardProps) {
         {/* Subtle grid pattern */}
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAwIDEwIEwgNDAgMTAgTSAxMCAwIEwgMTAgNDAgTSAwIDIwIEwgNDAgMjAgTSAyMCAwIEwgMjAgNDAgTSAwIDMwIEwgNDAgMzAgTSAzMCAwIEwgMzAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzg4OCIgc3Ryb2tlLXdpZHRoPSIwLjUiIG9wYWNpdHk9IjAuMDUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-50 dark:opacity-30 pointer-events-none" />
 
-        <CardContent className="p-5">
+        <CardContent className="p-5 flex-1 flex flex-col">
           {/* Title with icon */}
           <div className="flex items-start gap-3 mb-3">
             <div className={cn(
@@ -349,26 +349,24 @@ export function TestCard({ test, viewUrl, index = 0 }: TestCardProps) {
             </motion.div>
           </div>
 
-          {/* Requirements/Devices Row */}
-          {(test.required_devices?.length > 0 || test.requirements) && (
-            <div className="flex items-center gap-2 mb-4 flex-wrap">
-              {test.required_devices?.slice(0, 3).map((device, i) => {
-                const DeviceIcon = getDeviceIcon(device)
-                return (
-                  <Badge key={i} variant="outline" className="gap-1.5 capitalize">
-                    <DeviceIcon className="w-3.5 h-3.5" />
-                    {device}
-                  </Badge>
-                )
-              })}
-              {test.requirements && (
-                <Badge variant="deepdive" className="gap-1.5">
-                  <ClipboardCheck className="w-3.5 h-3.5" />
-                  Has requirements
+          {/* Requirements/Devices Row - Fixed height to maintain card consistency */}
+          <div className="flex items-center gap-2 flex-wrap min-h-[28px]">
+            {test.required_devices?.slice(0, 3).map((device, i) => {
+              const DeviceIcon = getDeviceIcon(device)
+              return (
+                <Badge key={i} variant="outline" className="gap-1.5 capitalize">
+                  <DeviceIcon className="w-3.5 h-3.5" />
+                  {device}
                 </Badge>
-              )}
-            </div>
-          )}
+              )
+            })}
+            {test.requirements && (
+              <Badge variant="deepdive" className="gap-1.5">
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                Has requirements
+              </Badge>
+            )}
+          </div>
         </CardContent>
 
         {/* Footer */}
